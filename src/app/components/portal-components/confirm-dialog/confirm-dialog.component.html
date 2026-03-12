@@ -1,0 +1,14 @@
+<div *ngIf="data" class="cdialog-backdrop" (click)="cancel()">
+  <div class="cdialog" (click)="$event.stopPropagation()">
+    <mat-icon class="cdialog__icon" [class.cdialog__icon--danger]="data.isDanger">
+      {{ data.isDanger ? 'delete_outline' : 'help_outline' }}
+    </mat-icon>
+    <p class="cdialog__message">{{ data.message }}</p>
+    <div class="cdialog__actions">
+      <button class="cl-btn-secondary" (click)="cancel()">Cancel</button>
+      <button [class]="data.isDanger ? 'cl-btn-danger' : 'cl-btn-primary'" (click)="confirm()">
+        {{ data.confirmLabel || 'Confirm' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,82 @@
+<div class="sb">
+  <div class="sb__wrapper" [class.sb__wrapper--focused]="isFocused">
+    <mat-icon class="sb__icon">search</mat-icon>
+    <input
+      type="text"
+      [(ngModel)]="query"
+      (input)="onSearch()"
+      (focus)="isFocused = true"
+      (blur)="handleBlur()"
+      (keyup.enter)="onEnter()"
+      placeholder="Search books, readers, lists…"
+      class="sb__input"
+    />
+    <button *ngIf="query" (click)="query = ''; onSearch()" class="sb__clear">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div *ngIf="dropdownVisible" class="sb__dropdown" [@dropdownAnimation]>
+
+    <!-- Books -->
+    <div *ngIf="books.length > 0" class="sb__section">
+      <p class="sb__section-label">Books</p>
+      <ul class="sb__list">
+        <li *ngFor="let book of books.slice(0,4)"
+            (click)="onSelectItem(book)"
+            class="sb__item sb__item--book">
+          <a [routerLink]="['/book', book.id]" class="sb__item-link">
+            <div class="sb__thumb" *ngIf="book.volumeInfo.imageLinks?.thumbnail">
+              <img [src]="book.volumeInfo.imageLinks?.thumbnail" alt="">
+            </div>
+            <div *ngIf="!book.volumeInfo.imageLinks?.thumbnail" class="sb__thumb sb__thumb--empty">
+              <mat-icon>menu_book</mat-icon>
+            </div>
+            <div>
+              <p class="sb__item-title">{{ book.volumeInfo.title }}</p>
+              <p class="sb__item-sub">{{ book.volumeInfo.authors?.join(', ') }}</p>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Users -->
+    <div *ngIf="users.length > 0" class="sb__section">
+      <p class="sb__section-label">Readers</p>
+      <ul class="sb__list">
+        <li *ngFor="let user of users.slice(0,3)"
+            (click)="onSelectItem(user)"
+            class="sb__item sb__item--user">
+          <span class="cl-avatar sb__user-avatar">{{ user.username?.slice(0,2)?.toUpperCase() }}</span>
+          <p class="sb__item-title">{{ user.username }}</p>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Lists -->
+    <div *ngIf="lists.length > 0" class="sb__section">
+      <p class="sb__section-label">Lists</p>
+      <ul class="sb__list">
+        <li *ngFor="let list of lists.slice(0,3)"
+            (click)="onSelectItem(list)"
+            class="sb__item">
+          <a [routerLink]="['/custom-lists', list.list_id]" class="sb__item-link">
+            <mat-icon class="sb__list-icon">format_list_bulleted</mat-icon>
+            <div>
+              <p class="sb__item-title">{{ list.title }}</p>
+              <p class="sb__item-sub">{{ list.description }}</p>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- No results -->
+    <div *ngIf="books.length === 0 && users.length === 0 && lists.length === 0" class="sb__empty">
+      <mat-icon>search_off</mat-icon>
+      <p>No results for "{{ query }}"</p>
+    </div>
+
+  </div>
+</div>

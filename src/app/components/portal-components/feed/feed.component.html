@@ -1,0 +1,179 @@
+<div class="feed">
+
+  <header class="feed__header">
+    <div class="feed__header-row">
+      <div>
+        <h1 class="feed__title">Your Feed</h1>
+        <p class="feed__subtitle">Reviews from readers you follow</p>
+      </div>
+      <button (click)="refresh()" class="feed__refresh-btn" [class.feed__refresh-btn--spinning]="isLoading">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+
+    <div *ngIf="followedUsers.length > 0" class="following-strip">
+      <span class="following-strip__label">Following</span>
+      <div class="following-strip__bubbles">
+        <a *ngFor="let user of visibleFollowed; let i = index"
+           [routerLink]="['/profile', user.user_id]"
+           class="bubble"
+           [style.z-index]="MAX_BUBBLES - i">
+          <span class="cl-avatar bubble__avatar">{{ getUserInitials(user.username) }}</span>
+          <span class="bubble__tooltip">{{ user.username }}</span>
+        </a>
+        <span *ngIf="hiddenFollowedCount > 0" class="bubble bubble--overflow">
+          +{{ hiddenFollowedCount }}
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div *ngIf="newReviewsAvailable" class="new-reviews-banner" (click)="dismissNewReviews()">
+    <mat-icon>arrow_upward</mat-icon>
+    New reviews available — click to refresh
+  </div>
+
+  <!-- Skeleton -->
+  <ul *ngIf="isLoading" class="feed__list">
+    <li *ngFor="let s of [1,2,3]" class="review-card cl-card skeleton-card">
+      <div class="review-card__body">
+        <div class="skel skel--cover"></div>
+        <div class="skel-content">
+          <div class="skel skel--title"></div>
+          <div class="skel skel--stars"></div>
+          <div class="skel skel--text"></div>
+          <div class="skel skel--text skel--text-short"></div>
+        </div>
+      </div>
+    </li>
+  </ul>
+
+  <!-- ── Review list ─────────────────────────────────── -->
+  <ul *ngIf="!isLoading && reviews.length > 0" class="feed__list">
+    <li *ngFor="let review of reviews; let i = index"
+        class="review-card cl-card"
+        [style.animation-delay]="i * 60 + 'ms'">
+
+      <!-- Edit form -->
+      <ng-container *ngIf="editingReview && editingReview.critic_id === review.critic_id">
+        <div class="review-edit">
+          <h3 class="review-edit__title">Edit your review</h3>
+          <textarea [(ngModel)]="editingReview.review_text" class="review-edit__textarea" rows="4" placeholder="What did you think?"></textarea>
+          <div class="review-edit__stars">
+            <ng-container *ngFor="let star of [1,2,3,4,5]">
+              <svg (click)="editingReview.rating = star"
+                   [class.active]="star <= editingReview.rating"
+                   class="star star--interactive"
+                   viewBox="0 0 20 20" fill="currentColor">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.15 3.535h3.717c.969 0 1.371 1.24.588 1.81l-3.005 2.18 1.15 3.536c.3.921-.755 1.688-1.539 1.105L10 13.011l-3.004 2.182c-.783.584-1.838-.184-1.539-1.105l1.15-3.536-3.004-2.18c-.783-.57-.38-1.81.588-1.81h3.717l1.15-3.535z"/>
+              </svg>
+            </ng-container>
+          </div>
+          <div class="review-edit__actions">
+            <button class="cl-btn-primary" (click)="updateReview()">Save Changes</button>
+            <button class="cl-btn-secondary" (click)="cancelEdit()">Cancel</button>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Display view -->
+      <ng-container *ngIf="!editingReview || editingReview.critic_id !== review.critic_id">
+        <div class="review-card__body">
+
+          <!-- Cover -->
+          <img *ngIf="review.Book.cover_image"
+               [src]="review.Book.cover_image"
+               alt="Cover"
+               class="review-card__cover">
+          <div *ngIf="!review.Book.cover_image" class="review-card__cover-placeholder">
+            <mat-icon>menu_book</mat-icon>
+          </div>
+
+          <!-- Content -->
+          <div class="review-card__content">
+
+            <!-- Book + user row -->
+            <div class="review-card__meta">
+              <div>
+                <a [routerLink]="['/book', review.Book.google_books_id]" class="review-card__book-title">
+                  {{ review.Book.title }}
+                </a>
+                <div class="review-card__stars">
+                  <ng-container *ngFor="let star of getStarsArray(review.rating); let i = index">
+                    <svg [class.active]="i < review.rating" class="star" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.15 3.535h3.717c.969 0 1.371 1.24.588 1.81l-3.005 2.18 1.15 3.536c.3.921-.755 1.688-1.539 1.105L10 13.011l-3.004 2.182c-.783.584-1.838-.184-1.539-1.105l1.15-3.536-3.004-2.18c-.783-.57-.38-1.81.588-1.81h3.717l1.15-3.535z"/>
+                    </svg>
+                  </ng-container>
+                  <span class="review-card__rating-num">{{ review.rating }}/5</span>
+                </div>
+              </div>
+
+              <!-- User pill -->
+              <a [routerLink]="['/profile', review.user_id]" class="review-card__user">
+                <span class="cl-avatar review-card__avatar">{{ getUserInitials(review.User.username) }}</span>
+                <div>
+                  <p class="review-card__username">{{ review.User.username }}</p>
+                  <p class="review-card__date">{{ review.created_at | date:'MMM d, y' }}</p>
+                </div>
+              </a>
+            </div>
+
+            <!-- Review text -->
+            <p class="review-card__text">{{ review.review_text }}</p>
+
+            <!-- Footer actions -->
+            <div class="review-card__footer">
+              <!-- Like -->
+              <div class="like-widget">
+                <button (click)="toggleLike(review.critic_id)"
+                        [class.liked]="likeState[review.critic_id]?.hasLiked"
+                        class="like-widget__btn">
+                  <mat-icon>{{ likeState[review.critic_id]?.hasLiked ? 'favorite' : 'favorite_border' }}</mat-icon>
+                </button>
+                <span class="like-widget__count"
+                      (mouseenter)="toggleHover(review.critic_id, true)"
+                      (mouseleave)="toggleHover(review.critic_id, false)">
+                  {{ likeState[review.critic_id]?.count || 0 }}
+                  <!-- Hover tooltip -->
+                  <div *ngIf="hoverState[review.critic_id] && (likeState[review.critic_id]?.users?.length ?? 0) > 0"
+                       class="like-tooltip">
+                    <p class="like-tooltip__label">Liked by</p>
+                    <p *ngFor="let u of likeState[review.critic_id]?.users" class="like-tooltip__user">{{ u.username }}</p>
+                  </div>
+                </span>
+              </div>
+
+              <!-- View details -->
+              <button (click)="viewReviewDetails(review.critic_id)" class="review-card__view-btn">
+                View Discussion <mat-icon>arrow_forward</mat-icon>
+              </button>
+
+              <!-- Owner actions -->
+              <div *ngIf="review.user_id === currentUserId || isAdmin" class="review-card__owner-actions">
+                <button (click)="editReview(review)" class="icon-btn icon-btn--edit" title="Edit">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button (click)="deleteReview(review.critic_id)" class="icon-btn icon-btn--delete" title="Delete">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </ng-container>
+
+    </li>
+  </ul>
+
+  <!-- Empty state -->
+  <div *ngIf="!isLoading && reviews.length === 0" class="feed__empty">
+    <mat-icon class="feed__empty-icon">library_books</mat-icon>
+    <h3>Your feed is empty</h3>
+    <p>Follow readers to see their reviews here.</p>
+    <a routerLink="/search" class="cl-btn-primary" style="margin-top:16px;text-decoration:none">
+      <mat-icon>search</mat-icon> Discover readers
+    </a>
+  </div>
+
+</div>

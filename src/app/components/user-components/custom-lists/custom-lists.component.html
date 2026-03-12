@@ -1,39 +1,40 @@
-<app-nav-bar></app-nav-bar>
+<div class="list-page">
 
-<div class="flex justify-center items-center min-h-screen bg-gray-100">
-  <div class="max-w-6xl w-full p-6 bg-white rounded-lg shadow-lg">
-
-    <!-- Display List Information -->
-    <div *ngIf="list" class="list-info mb-6">
-      <h1 class="text-3xl font-bold mb-4 text-center">{{ list.title }}</h1>
-
-      <p class="text-lg text-gray-400">{{ list.created_at }}</p>
-
-      <p class="text-lg text-gray-400">created by: {{ user.username }}</p>
-
-      <p class="text-lg text-gray-700">{{ list.description }}</p>
+  <div *ngIf="list" class="list-header cl-card">
+    <div class="list-header__icon">
+      <mat-icon>format_list_bulleted</mat-icon>
     </div>
-
-    <!-- Display Books List -->
-    <div class="books-list" *ngIf="books.length > 0; else noBooks">
-      <ul class="space-y-4">
-        <li *ngFor="let book of books" class="book-item flex items-start bg-gray-50 p-4 rounded-lg shadow-md hover:bg-gray-100 transition">
-          <!-- Book Cover -->
-          <div class="w-24 md:w-32 flex-shrink-0">
-            <img *ngIf="book.cover_image" [src]="book.cover_image" alt="{{ book.title }} cover" class="w-full h-auto rounded-lg shadow-md">
-          </div>
-          <!-- Book Details -->
-          <div class="ml-4 flex-1">
-            <h2 class="text-xl font-semibold">{{ book.title }}</h2>
-            <p class="text-sm text-gray-500 mt-2">{{ book.listAttributes.description }}</p>
-          </div>
-        </li>
-      </ul>
+    <div class="list-header__info">
+      <h1 class="list-header__title">{{ list.title }}</h1>
+      <p *ngIf="list.description" class="list-header__desc">{{ list.description }}</p>
+      <div class="list-header__meta">
+        <span>by <a [routerLink]="['/profile', list.user_id]" class="list-header__author">{{ user.username }}</a></span>
+        <span class="list-header__dot">·</span>
+        <span>{{ list.created_at | date:'MMM d, y' }}</span>
+      </div>
     </div>
-
-    <!-- Template for when no books are available -->
-    <ng-template #noBooks>
-      <p class="text-center text-lg text-gray-600">No books found in this list.</p>
-    </ng-template>
   </div>
+
+  <div *ngIf="books.length > 0; else noBooks" class="list-books">
+    <ul class="list-books__grid">
+      <li *ngFor="let book of books" class="list-book-card cl-card">
+        <img *ngIf="book.cover_image" [src]="book.cover_image" alt="{{ book.title }}" class="list-book-card__cover">
+        <div *ngIf="!book.cover_image" class="list-book-card__cover list-book-card__cover--empty">
+          <mat-icon>menu_book</mat-icon>
+        </div>
+        <div class="list-book-card__info">
+          <p class="list-book-card__title">{{ book.title }}</p>
+          <p *ngIf="book.listAttributes?.description" class="list-book-card__note">{{ book.listAttributes.description }}</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <ng-template #noBooks>
+    <div class="list-empty">
+      <mat-icon>library_books</mat-icon>
+      <p>This list has no books yet.</p>
+    </div>
+  </ng-template>
+
 </div>

@@ -1,224 +1,220 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Location } from '@angular/common';
 import { CriticService } from '../../../services/portal-services/critic.service';
-import { AuthService } from '../../../services/auth-services/auth.service';
-import {ActivatedRoute, Router} from '@angular/router';
 import { SearchService } from '../../../services/portal-services/search.service';
 import { CommentService } from '../../../services/portal-services/comment.service';
-import {LikeService} from "../../../services/portal-services/like.service";
-import {RoleService} from "../../../services/user-services/role.service";
-import {UserService} from "../../../services/user-services/user.service";
+import { LikeService } from '../../../services/portal-services/like.service';
+import { RoleService } from '../../../services/user-services/role.service';
+import { UserService } from '../../../services/user-services/user.service';
+import { ConfirmDialogService } from '../../../services/confirm-dialog.service';
+import { Review, Comment, Like, LikeUser, GoogleBooksVolume, ReviewLikeState } from '../../../models/models';
 
 @Component({
   selector: 'app-critic-details',
   templateUrl: './critic-details.component.html',
-  styleUrls: ['./critic-details.component.css']
+  styleUrls: ['./critic-details.component.css'],
 })
 export class CriticDetailsComponent implements OnInit {
   userId: number | null = null;
-  review: any = null;
-  book: any = null;
-  editingReview: any = null;
+  review: Review | null = null;
+  book: GoogleBooksVolume | null = null;
+  editingReview: Review | null = null;
 
-  comments: any[] = [];
-  newComment: string = '';
-  editingComment: any = null;
+  comments: Comment[] = [];
+  newComment = '';
+  editingComment: Comment | null = null;
 
-  likesCountMap: { [criticId: number]: number } = {};
-  userLikesMap: { [criticId: number]: boolean } = {};
-  likesUserMap: { [criticId: number]: any[] } = {}; // Map to store users who liked
-  bookDetails: any = {}; // To store book details
-  currentUserId: number | null = null;
-  isAdmin: boolean = false;
-
-// Manage hover state
-  hoverState: { [criticId: number]: boolean } = {}; // Toggle hover state
+  isAdmin = false;
+  hoverState: Record<number, boolean> = {};
+  likeState: Partial<Record<number, ReviewLikeState>> = {};
 
   constructor(
     private criticService: CriticService,
-    private authService: AuthService,
     private route: ActivatedRoute,
+    private router: Router,
+    private location: Location,
     private searchService: SearchService,
     private commentService: CommentService,
     private likesService: LikeService,
-    private router: Router,
     private roleService: RoleService,
-    private userService: UserService
-  ) { }
+    private userService: UserService,
+    private confirmService: ConfirmDialogService
+  ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.userId = this.userService.getCurrentUserId();
-    this.checkIfAdmin(this.userId);
-    const criticId: number | null = Number(this.route.snapshot.paramMap.get('id'));
+    this.checkIfAdmin();
+
+    const criticId = Number(this.route.snapshot.paramMap.get('id'));
     if (criticId) {
+      // Load review first — book details are loaded after, inside the callback
       this.loadReviewDetails(criticId);
       this.loadComments(criticId);
-      this.loadBookDetails(this.review.Book.google_books_id);
     }
   }
 
-  checkIfAdmin(userId: number | null): void {
-    this.roleService.getUserRoles(userId).subscribe(response => {
-      this.isAdmin = response.roles.some((role: any) => role.role_name === 'Admin');
+  checkIfAdmin(): void {
+    this.roleService.getUserRoles(this.userId).subscribe({
+      next: (res) => {
+        this.isAdmin = res.roles?.some((r: any) => r.role_name === 'Admin') ?? false;
+      },
     });
   }
 
-  viewReviewDetails(criticId: number) {
-    this.router.navigate([`/review/${criticId}`]);
-  }
-
-  loadReviewDetails(criticId: number) {
-    this.criticService.getCriticById(criticId).subscribe(response => {
-      if (response.status === 'OK') {
-        this.review = response.review;
+  loadReviewDetails(criticId: number): void {
+    this.criticService.getCriticById(criticId).subscribe({
+      next: (response) => {
+        if (response.status !== 'OK') return;
+        this.review = response.review as Review;
+        // Only now is this.review available — safe to access review.Book
         this.loadBookDetails(this.review.Book.google_books_id);
-        this.getLikes(this.review.critic_id);
-      }
+        this.loadLikes(this.review.critic_id);
+      },
     });
   }
 
-  loadBookDetails(googleBooksId: string) {
-    this.searchService.searchBookById(googleBooksId).subscribe(book => {
-      this.book = book;
+  loadBookDetails(googleBooksId: string): void {
+    this.searchService.searchBookById(googleBooksId).subscribe({
+      next: (book) => { this.book = book; },
     });
   }
 
-  editReview(review: any) {
+  loadLikes(criticId: number): void {
+    this.likesService.getLikesForReview(criticId).subscribe({
+      next: (response) => {
+        if (response.status !== 'OK') return;
+        const likes = response.likes as Like[];
+        this.likeState[criticId] = {
+          count: likes.length,
+          hasLiked: likes.some((l) => l.user_id === this.userId),
+          users: likes.map((l): LikeUser => ({ user_id: l.user_id, username: l.User.username })),
+        };
+      },
+    });
+  }
+
+  toggleLike(criticId: number): void {
+    if (!this.userId) return;
+    const state = this.likeState[criticId];
+    if (!state) return;
+
+    if (state.hasLiked) {
+      this.likesService.unlikeReview(criticId, this.userId).subscribe({
+        next: (r) => { if (r.status === 'OK') this.loadLikes(criticId); },
+      });
+    } else {
+      this.likesService.likeReview(criticId, this.userId).subscribe({
+        next: (r) => { if (r.status === 'OK') this.loadLikes(criticId); },
+      });
+    }
+  }
+
+  editReview(review: Review): void {
     this.editingReview = { ...review };
   }
 
-  updateReview() {
-    if (this.editingReview) {
-      this.criticService.updateCritic(this.editingReview.critic_id, this.editingReview).subscribe(response => {
+  updateReview(): void {
+    if (!this.editingReview) return;
+    this.criticService.updateCritic(this.editingReview.critic_id, this.editingReview).subscribe({
+      next: (response) => {
         if (response.status === 'OK') {
-          this.loadReviewDetails(this.editingReview.critic_id);
+          this.loadReviewDetails(this.editingReview!.critic_id);
           this.editingReview = null;
         }
-      });
-    }
-
+      },
+    });
   }
+
+  goBack(): void { this.location.back(); }
 
   deleteReview(reviewId: number): void {
-    if (confirm('Are you sure you want to delete this review?')) {
-
-      this.likesService.destoryLikesFromAReview(reviewId).subscribe();
-      this.criticService.deleteCritic(reviewId).subscribe(
-        () =>   this.router.navigate(['',])
-      );
-    }
+    this.confirmService.confirm('Delete this review? This cannot be undone.').subscribe(ok => {
+      if (!ok) return;
+      this.likesService.destroyLikesFromAReview(reviewId).subscribe();
+      this.criticService.deleteCritic(reviewId).subscribe({
+        next: () => this.router.navigate(['']),
+      });
+    });
   }
 
-  cancelEdit() {
+  cancelEdit(): void {
     this.editingReview = null;
   }
 
-
-  getLikes(critic_id: number) {
-    this.likesService.getLikesForReview(critic_id).subscribe(response => {
-      if (response.status === 'OK') {
-        const likes = response.likes as { like_id: number, critic_id: number, user_id: number, created_at: Date, User: { username: string } }[];
-        this.likesCountMap[critic_id] = likes.length;
-        this.userLikesMap[critic_id] = likes.some(like => like.user_id === this.userId);
-        this.likesUserMap[critic_id] = likes.map(like => ({ user_id: like.user_id, username: like.User.username }));
-      }
+  loadComments(criticId: number): void {
+    this.commentService.getCommentsForReview(criticId).subscribe({
+      next: (response) => {
+        if (response.status === 'OK') {
+          this.comments = this.sortByDate(response.comments);
+        }
+      },
     });
   }
 
-  toggleLike(critic_id: any) {
-    if (this.userId) {
-      const hasLiked = this.userLikesMap[critic_id];
-      if (hasLiked) {
-        this.likesService.unlikeReview(critic_id, this.userId).subscribe(response => {
-          if (response.status === 'OK') {
-            this.likesCountMap[critic_id] = (this.likesCountMap[critic_id] || 0) - 1;
-            this.userLikesMap[critic_id] = false;
-            this.getLikes(critic_id); // Refresh likes data
-          }
-        });
-      } else {
-        this.likesService.likeReview(critic_id, this.userId).subscribe(response => {
-          if (response.status === 'OK') {
-            this.likesCountMap[critic_id] = (this.likesCountMap[critic_id] || 0) + 1;
-            this.userLikesMap[critic_id] = true;
-            this.getLikes(critic_id); // Refresh likes data
-          }
-        });
-      }
-    }
-  }
+  addComment(): void {
+    if (!this.newComment.trim() || !this.review) return;
 
-  toggleHover(critic_id: number, state: boolean) {
-    this.hoverState[critic_id] = state;
-  }
-
-  loadComments(criticId: number) {
-    this.commentService.getCommentsForReview(criticId).subscribe(response => {
-      if (response.status === 'OK') {
-        this.comments = response.comments;
-        this.sortComments(); // Sort comments after loading
-      }
-    });
-  }
-
-  addComment() {
-    const comment = {
-      user_id: this.userId,
+    const comment: Partial<Comment> = {
+      user_id: this.userId!,
       comment_text: this.newComment,
-      created_at: new Date(),
-      critic_id: this.review.critic_id
+      critic_id: this.review.critic_id,
+      created_at: new Date().toISOString(),
     };
 
-    this.commentService.addComment(comment).subscribe(response => {
-      if (response.status === 'OK') {
-        this.comments.push(response.comment);
-        this.newComment = '';
-        this.loadComments(this.review.critic_id);
-        this.sortComments(); // Sort comments after adding
-      }
+    this.commentService.addComment(comment).subscribe({
+      next: (response) => {
+        if (response.status === 'OK') {
+          this.newComment = '';
+          this.loadComments(this.review!.critic_id);
+        }
+      },
     });
   }
 
-  editComment(comment: any) {
+  editComment(comment: Comment): void {
     this.editingComment = { ...comment };
   }
 
-  updateComment() {
-    if (this.editingComment) {
-      this.commentService.updateComment(this.editingComment.comment_id, this.editingComment).subscribe(response => {
+  updateComment(): void {
+    if (!this.editingComment) return;
+    this.commentService.updateComment(this.editingComment.comment_id, this.editingComment).subscribe({
+      next: (response) => {
         if (response.status === 'OK') {
-          const index = this.comments.findIndex(c => c.comment_id === this.editingComment.comment_id);
-          if (index !== -1) {
-            this.comments[index] = this.editingComment;
-            this.sortComments(); // Sort comments after updating
-          }
+          const idx = this.comments.findIndex((c) => c.comment_id === this.editingComment!.comment_id);
+          if (idx !== -1) this.comments[idx] = this.editingComment!;
+          this.comments = this.sortByDate(this.comments);
           this.editingComment = null;
         }
-      });
-    }
-  }
-
-  deleteComment(commentId: number) {
-    this.commentService.deleteComment(commentId).subscribe(response => {
-      if (response.status === 'OK') {
-        this.comments = this.comments.filter(c => c.comment_id !== commentId);
-        this.sortComments(); // Sort comments after deleting
-      }
+      },
     });
   }
 
-  cancelEditComments() {
+  deleteComment(commentId: number): void {
+    this.commentService.deleteComment(commentId).subscribe({
+      next: (response) => {
+        if (response.status === 'OK') {
+          this.comments = this.sortByDate(this.comments.filter((c) => c.comment_id !== commentId));
+        }
+      },
+    });
+  }
+
+  cancelEditComment(): void {
     this.editingComment = null;
   }
 
-  // Method to sort comments by created_at in descending order
-  sortComments() {
-    this.comments.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  toggleHover(criticId: number, visible: boolean): void {
+    this.hoverState[criticId] = visible;
   }
 
   getUserInitials(username: string | null): string {
-    if (username) {
-      return username.slice(0, 2).toUpperCase();
-    }
-    return 'NA';  // Default value if username is null or empty
+    return username ? username.slice(0, 2).toUpperCase() : 'NA';
+  }
+
+  private sortByDate<T extends { created_at: string }>(items: T[]): T[] {
+    return [...items].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
   }
 }

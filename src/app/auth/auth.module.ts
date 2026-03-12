@@ -9,8 +9,7 @@ import {MatButtonModule} from "@angular/material/button";
 import {MatInputModule} from "@angular/material/input";
 import {MatCardModule} from "@angular/material/card";
 import {MatSelectModule} from "@angular/material/select";
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations'; // Import this
-
+import {MatIconModule} from "@angular/material/icon";
 @NgModule({
   declarations: [
     LoginComponent,
@@ -26,7 +25,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations'; 
     MatCardModule,
     MatSelectModule,
     MatError,
-    BrowserAnimationsModule
+    MatIconModule,
   ]
 })
 export class AuthModule { }

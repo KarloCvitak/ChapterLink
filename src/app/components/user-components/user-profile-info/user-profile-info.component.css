@@ -1,0 +1,129 @@
+.upi { display: flex; justify-content: flex-start; padding: 0 0 24px; }
+
+.upi__card {
+  position: relative;
+  padding: 32px 28px 24px;
+  text-align: center;
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.upi__settings-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--cl-cream-dark);
+  color: var(--cl-brown-light);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s;
+}
+
+.upi__settings-btn:hover { background: var(--cl-amber-light); color: var(--cl-amber-dark); }
+.upi__settings-btn mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+.upi__avatar {
+  width: 72px;
+  height: 72px;
+  font-size: 24px;
+  font-family: 'Playfair Display', serif;
+  margin: 0 auto 16px;
+}
+
+.upi__name {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cl-brown);
+  margin: 0 0 6px;
+}
+
+.upi__followers {
+  font-size: 13px;
+  color: var(--cl-brown-light);
+  margin: 0 0 20px;
+}
+
+.upi__followers-count {
+  font-weight: 700;
+  color: var(--cl-brown-mid);
+}
+
+.upi__follow { display: flex; justify-content: center; }
+
+.upi__follow-btn {
+  min-width: 120px;
+}
+
+.upi__follow-btn mat-icon { font-size: 16px; width: 16px; height: 16px; }
+
+/* Edit form */
+.upi__edit-form {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--cl-cream-dark);
+  text-align: left;
+}
+
+.upi__edit-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cl-brown);
+  margin: 0 0 12px;
+}
+
+.upi__edit-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid var(--cl-cream-dark);
+  border-radius: 8px;
+  background: var(--cl-cream);
+  color: var(--cl-brown);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+}
+
+.upi__edit-input:focus { border-color: var(--cl-amber); }
+
+.upi__edit-actions { display: flex; gap: 8px; }
+
+/* Own profile badge */
+.upi__own-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cl-amber);
+  background: rgba(200,129,58,0.1);
+  border-radius: 9999px;
+  padding: 3px 10px;
+  margin-bottom: 12px;
+}
+
+/* Follow button animations */
+@keyframes followPulse {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes unfollowShake {
+  0%, 100% { transform: translateX(0); }
+  25%       { transform: translateX(-4px); }
+  75%       { transform: translateX(4px); }
+}
+
+.upi__follow-btn--pulse  { animation: followPulse  0.35s ease; }
+.upi__follow-btn--shake  { animation: unfollowShake 0.35s ease; }

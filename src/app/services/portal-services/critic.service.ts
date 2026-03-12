@@ -1,41 +1,40 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { REVIEW_ENDPOINTS } from '../../url_constants/urlConstants';
+import { Review } from '../../models/models';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class CriticService {
-  private apiUrl = 'http://localhost:3000/api/reviews'; // Update with your API endpoint
+  private readonly baseUrl = REVIEW_ENDPOINTS.BASE;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   getCriticsForBook(bookId: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/book/${bookId}`);
+    return this.http.get<any>(`${this.baseUrl}/book/${bookId}`);
   }
 
   getCriticsByUserId(userId: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/user/${userId}`);
+    return this.http.get<any>(`${this.baseUrl}/user/${userId}`);
   }
 
-  getCriticsForBookByGoogleID(googleBookId: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/googleBooks/${googleBookId}`);
+  getCriticsForBookByGoogleID(googleBookId: string): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/googleBooks/${googleBookId}`);
   }
 
-  getCriticById(criticId: number | null): Observable<any> {
-    return this.http.get(`${this.apiUrl}/${criticId}`);
+  getCriticById(criticId: number): Observable<any> {
+    return this.http.get(`${this.baseUrl}/${criticId}`);
   }
 
-  addCritic(criticData: any): Observable<any> {
-    return this.http.post<any>(this.apiUrl, criticData);
+  addCritic(criticData: Partial<Review>): Observable<any> {
+    return this.http.post<any>(this.baseUrl, criticData);
   }
 
-  updateCritic(criticId: number, criticData: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/${criticId}`, criticData);
+  updateCritic(criticId: number, criticData: Partial<Review>): Observable<any> {
+    return this.http.put<any>(`${this.baseUrl}/${criticId}`, criticData);
   }
 
   deleteCritic(criticId: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/${criticId}`);
+    return this.http.delete<any>(`${this.baseUrl}/${criticId}`);
   }
-
 }

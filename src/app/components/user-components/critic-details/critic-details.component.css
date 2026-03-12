@@ -1,0 +1,319 @@
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  color: var(--cl-brown-mid);
+  padding: 8px 0;
+  margin-bottom: 16px;
+  transition: color 0.15s;
+}
+.back-btn:hover { color: var(--cl-amber); }
+.back-btn mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+.review-page {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Book hero */
+.review-book-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+}
+
+.review-book-hero__cover {
+  width: 70px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 3px 12px rgba(61,35,20,0.2);
+}
+
+.review-book-hero__cover--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cl-cream-dark);
+  color: var(--cl-brown-light);
+}
+
+.review-book-hero__cover--empty mat-icon { font-size: 28px; width: 28px; height: 28px; }
+
+.review-book-hero__title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--cl-brown);
+  text-decoration: none;
+  display: block;
+  margin-bottom: 4px;
+  transition: color 0.15s;
+}
+
+.review-book-hero__title:hover { color: var(--cl-amber); }
+.review-book-hero__authors { font-size: 13px; color: var(--cl-brown-mid); margin: 0 0 4px; }
+.review-book-hero__date { font-size: 12px; color: var(--cl-brown-light); margin: 0; }
+
+/* Review detail */
+.review-detail__edit, .review-detail__display { padding: 24px 28px; }
+
+.review-detail__edit-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--cl-brown);
+  margin: 0 0 14px;
+}
+
+.review-detail__ta {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--cl-cream-dark);
+  border-radius: 10px;
+  background: var(--cl-cream);
+  color: var(--cl-brown);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.review-detail__ta:focus { border-color: var(--cl-amber); }
+
+.review-detail__edit-stars { display: flex; gap: 4px; margin: 12px 0 20px; }
+.review-detail__edit-actions { display: flex; gap: 10px; }
+
+/* Display mode */
+.review-detail__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.review-detail__book-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--cl-brown);
+  margin: 0 0 8px;
+}
+
+.review-detail__stars { display: flex; align-items: center; gap: 2px; }
+
+.rstar { width: 16px; height: 16px; color: var(--cl-cream-dark); transition: color 0.15s; }
+.rstar.active { color: var(--cl-amber); }
+.rstar--interactive { width: 24px; height: 24px; cursor: pointer; }
+.rstar--interactive:hover, .rstar--interactive.active { color: var(--cl-amber); }
+
+.review-detail__rating-num { font-size: 13px; font-weight: 600; color: var(--cl-brown-light); margin-left: 6px; }
+
+.review-detail__owner-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+.review-detail__text {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--cl-brown-mid);
+  margin: 0 0 20px;
+}
+
+.review-detail__reviewer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--cl-cream-dark);
+  border-bottom: 1px solid var(--cl-cream-dark);
+  margin-bottom: 14px;
+}
+
+.review-detail__avatar { width: 40px; height: 40px; font-size: 14px; }
+
+.review-detail__reviewer-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cl-brown);
+  text-decoration: none;
+  display: block;
+}
+
+.review-detail__reviewer-name:hover { color: var(--cl-amber); }
+.review-detail__reviewer-date { font-size: 12px; color: var(--cl-brown-light); margin: 2px 0 0; }
+
+/* Like widget */
+.review-detail__likes { display: flex; align-items: center; }
+
+.like-widget { display: flex; align-items: center; gap: 6px; position: relative; }
+
+.like-widget__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--cl-brown-light);
+  transition: background 0.18s, color 0.18s;
+}
+
+.like-widget__btn:hover { background: rgba(192,97,106,0.1); color: var(--cl-rose); }
+.like-widget__btn.liked { color: var(--cl-rose); }
+.like-widget__btn mat-icon { font-size: 20px; width: 20px; height: 20px; }
+
+.like-widget__count {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cl-brown-light);
+  cursor: default;
+  position: relative;
+}
+
+.like-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  background: var(--cl-brown);
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-width: 110px;
+  z-index: 50;
+  white-space: nowrap;
+}
+
+.like-tooltip__label { font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.7; margin: 0 0 3px; }
+.like-tooltip__user  { font-size: 12px; margin: 0; line-height: 1.6; }
+
+/* Icon buttons */
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--cl-brown-light);
+  transition: background 0.18s, color 0.18s;
+}
+
+.icon-btn mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.icon-btn--edit:hover   { background: rgba(200,129,58,0.1); color: var(--cl-amber); }
+.icon-btn--delete:hover { background: rgba(192,97,106,0.1); color: var(--cl-rose); }
+
+/* Comments */
+.comments { padding: 24px 28px; }
+
+.comments__heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--cl-brown);
+  margin: 0 0 20px;
+}
+
+.comments__empty { font-size: 14px; color: var(--cl-brown-light); margin: 0; }
+
+/* Compose */
+.comment-compose { margin-bottom: 24px; }
+
+.comment-compose__ta {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--cl-cream-dark);
+  border-radius: 10px;
+  background: var(--cl-cream);
+  color: var(--cl-brown);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+}
+
+.comment-compose__ta:focus { border-color: var(--cl-amber); }
+.comment-compose__footer { display: flex; justify-content: flex-end; }
+
+/* Comment list */
+.comment-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0; }
+
+.comment-item { border-bottom: 1px solid var(--cl-cream-dark); padding: 14px 0; }
+.comment-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+.comment-display { display: flex; gap: 12px; align-items: flex-start; }
+
+.comment-display__avatar { width: 34px; height: 34px; font-size: 12px; flex-shrink: 0; }
+
+.comment-display__body { flex: 1; min-width: 0; }
+
+.comment-display__header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.comment-display__author {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cl-brown);
+  text-decoration: none;
+}
+
+.comment-display__author:hover { color: var(--cl-amber); }
+
+.comment-display__date { font-size: 11px; color: var(--cl-brown-light); }
+
+.comment-display__text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--cl-brown-mid);
+  margin: 0 0 8px;
+}
+
+.comment-display__actions { display: flex; gap: 4px; }
+
+/* Comment edit */
+.comment-edit__ta {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--cl-cream-dark);
+  border-radius: 8px;
+  background: var(--cl-cream);
+  color: var(--cl-brown);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+}
+
+.comment-edit__ta:focus { border-color: var(--cl-amber); }
+.comment-edit__actions { display: flex; gap: 8px; }

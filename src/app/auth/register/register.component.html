@@ -1,65 +1,84 @@
-<div class="register-container">
-  <div class="register-box">
-    <div class="header">
-      <h1 class="logo">ChapterLink</h1>
-      <h2 class="subtitle">Register</h2>
+<div class="auth-page">
+
+  <!-- Left brand panel -->
+  <div class="auth-page__brand">
+    <div class="auth-page__brand-inner">
+      <mat-icon class="auth-page__brand-icon">auto_stories</mat-icon>
+      <h1 class="auth-page__brand-name">ChapterLink</h1>
+      <p class="auth-page__brand-tagline">
+        Your next great read<br>is waiting to be discovered.
+      </p>
+      <div class="auth-page__brand-dots">
+        <span></span><span></span><span></span>
+      </div>
     </div>
-
-    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="form">
-
-      <div *ngIf="usernameInUse || emailInUse" class="error-message">
-        Username or Email is already in use
-      </div>
-
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Username</mat-label>
-        <input matInput type="text" formControlName="username" placeholder="Username" required>
-        <mat-error *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.errors?.['required']">
-          Username is required
-        </mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Email address</mat-label>
-        <input matInput type="email" formControlName="email" placeholder="you@example.com" required>
-        <mat-error *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.errors?.['required']">
-          Email is required
-        </mat-error>
-        <mat-error *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.errors?.['email']">
-          Invalid email format
-        </mat-error>
-        <mat-error *ngIf="emailInUse">
-          Email is already in use
-        </mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Password</mat-label>
-        <input matInput type="password" formControlName="password" placeholder="••••••••" required>
-        <mat-error *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.errors?.['required']">
-          Password is required
-        </mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Confirm Password</mat-label>
-        <input matInput type="password" formControlName="confirmPassword" placeholder="••••••••" required>
-        <mat-error *ngIf="registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.errors?.['required']">
-          Confirm Password is required
-        </mat-error>
-        <mat-error *ngIf="registerForm.get('confirmPassword')?.touched && registerForm.hasError('passwordMismatch')">
-          Passwords do not match
-        </mat-error>
-      </mat-form-field>
-
-      <button mat-raised-button color="accent" type="submit" class="register-button" [disabled]="registerForm.invalid">
-        Register
-      </button>
-
-      <div class="login-link">
-        <span>Already have an account? </span>
-        <a routerLink="/login" class="link">Login here</a>
-      </div>
-    </form>
   </div>
+
+  <!-- Right form panel -->
+  <div class="auth-page__form-panel">
+    <div class="auth-form">
+
+      <div class="auth-form__header">
+        <h2 class="auth-form__title">Join ChapterLink</h2>
+        <p class="auth-form__sub">Create your reader profile in seconds</p>
+      </div>
+
+      <div *ngIf="usernameInUse || emailInUse" class="auth-form__error">
+        <mat-icon>error_outline</mat-icon>
+        Username or email is already in use
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form__body">
+
+        <mat-form-field appearance="fill" class="auth-form__field cl-mat-field">
+          <mat-label>Username</mat-label>
+          <input matInput type="text" formControlName="username" placeholder="your_username">
+          <mat-error *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.errors?.['required']">
+            Username is required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="auth-form__field cl-mat-field">
+          <mat-label>Email address</mat-label>
+          <input matInput type="email" formControlName="email" placeholder="you@example.com">
+          <mat-error *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.errors?.['required']">
+            Email is required
+          </mat-error>
+          <mat-error *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.errors?.['email']">
+            Invalid email format
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="auth-form__field cl-mat-field">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" formControlName="password" placeholder="••••••••">
+          <mat-error *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.errors?.['required']">
+            Password is required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="auth-form__field cl-mat-field">
+          <mat-label>Confirm password</mat-label>
+          <input matInput type="password" formControlName="confirmPassword" placeholder="••••••••">
+          <mat-error *ngIf="registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.errors?.['required']">
+            Please confirm your password
+          </mat-error>
+          <mat-error *ngIf="registerForm.get('confirmPassword')?.touched && registerForm.hasError('passwordMismatch')">
+            Passwords do not match
+          </mat-error>
+        </mat-form-field>
+
+        <button type="submit" class="cl-btn-primary auth-form__submit" [disabled]="registerForm.invalid">
+          Create Account
+        </button>
+
+        <p class="auth-form__switch">
+          Already a member?&nbsp;
+          <a routerLink="/login" class="auth-form__link">Sign in</a>
+        </p>
+
+      </form>
+    </div>
+  </div>
+
 </div>

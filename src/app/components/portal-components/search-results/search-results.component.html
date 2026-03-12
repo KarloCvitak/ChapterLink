@@ -1,0 +1,117 @@
+<div class="search-results-page">
+
+  <div class="sr-header">
+    <h1 class="sr-header__title">Results for <em>"{{ query }}"</em></h1>
+  </div>
+
+  <!-- Filter tabs -->
+  <div class="sr-tabs">
+    <button (click)="showAllResults()"
+            [class.sr-tabs__tab--active]="currentFilter === 'all'"
+            class="sr-tabs__tab">All</button>
+    <button (click)="filterResults('books')"
+            [class.sr-tabs__tab--active]="currentFilter === 'books'"
+            class="sr-tabs__tab">
+      <mat-icon>menu_book</mat-icon> Books
+    </button>
+    <button (click)="filterResults('users')"
+            [class.sr-tabs__tab--active]="currentFilter === 'users'"
+            class="sr-tabs__tab">
+      <mat-icon>people</mat-icon> Readers
+    </button>
+    <button (click)="filterResults('lists')"
+            [class.sr-tabs__tab--active]="currentFilter === 'lists'"
+            class="sr-tabs__tab">
+      <mat-icon>format_list_bulleted</mat-icon> Lists
+    </button>
+  </div>
+
+  <div class="sr-body">
+
+    <!-- Books column -->
+    <div *ngIf="currentFilter === 'books' || currentFilter === 'all'" class="sr-col">
+      <div class="sr-col__header">
+        <h2 class="sr-col__title"><mat-icon>menu_book</mat-icon> Books</h2>
+
+        <!-- Genre filter -->
+        <div *ngIf="books.length > 0" class="sr-genre">
+          <select [(ngModel)]="selectedGenre" (change)="filterBooksByGenre()" class="sr-genre__select">
+            <option value="">All Genres</option>
+            <option *ngFor="let genre of genres" [value]="genre">{{ genre }}</option>
+          </select>
+        </div>
+      </div>
+
+      <p *ngIf="books.length === 0" class="sr-empty">No books found</p>
+
+      <ul *ngIf="books.length > 0" class="sr-book-list">
+        <li *ngFor="let book of filteredBooks"
+            (click)="onSelectItem(book)"
+            class="sr-book-item cl-card">
+          <img *ngIf="book.volumeInfo.imageLinks?.thumbnail"
+               [src]="book.volumeInfo.imageLinks.thumbnail"
+               alt="Cover"
+               class="sr-book-item__cover">
+          <div *ngIf="!book.volumeInfo.imageLinks?.thumbnail"
+               class="sr-book-item__cover sr-book-item__cover--empty">
+            <mat-icon>menu_book</mat-icon>
+          </div>
+          <div class="sr-book-item__info">
+            <p class="sr-book-item__title">{{ book.volumeInfo.title }}</p>
+            <p class="sr-book-item__author">{{ book.volumeInfo.authors?.join(', ') }}</p>
+            <p class="sr-book-item__year">{{ book.volumeInfo.publishedDate }}</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Users column -->
+    <div *ngIf="currentFilter === 'users' || currentFilter === 'all'" class="sr-col">
+      <div class="sr-col__header">
+        <h2 class="sr-col__title"><mat-icon>people</mat-icon> Readers</h2>
+      </div>
+
+      <p *ngIf="users.length === 0" class="sr-empty">No readers found</p>
+
+      <ul *ngIf="users.length > 0" class="sr-user-list">
+        <li *ngFor="let user of users"
+            (click)="onSelectItem(user)"
+            class="sr-user-item cl-card">
+          <span class="cl-avatar sr-user-item__avatar">{{ user.username?.slice(0,2)?.toUpperCase() }}</span>
+          <div>
+            <p class="sr-user-item__name">{{ user.username }}</p>
+            <p class="sr-user-item__meta">Reader</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Lists column -->
+    <div *ngIf="currentFilter === 'lists' || currentFilter === 'all'" class="sr-col">
+      <div class="sr-col__header">
+        <h2 class="sr-col__title"><mat-icon>format_list_bulleted</mat-icon> Lists</h2>
+      </div>
+
+      <p *ngIf="lists.length === 0" class="sr-empty">No lists found</p>
+
+      <ul *ngIf="lists.length > 0" class="sr-list-list">
+        <li *ngFor="let list of lists" (click)="onSelectItem(list)" class="sr-list-item cl-card">
+          <mat-icon class="sr-list-item__icon">format_list_bulleted</mat-icon>
+          <div>
+            <p class="sr-list-item__title">{{ list.title }}</p>
+            <p class="sr-list-item__desc">{{ list.description }}</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- Global empty -->
+  <div *ngIf="books.length === 0 && users.length === 0 && lists.length === 0" class="sr-global-empty">
+    <mat-icon>search_off</mat-icon>
+    <h3>No results found</h3>
+    <p>Try a different search term or browse our community.</p>
+  </div>
+
+</div>

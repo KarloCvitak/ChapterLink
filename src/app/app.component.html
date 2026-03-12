@@ -1,1 +1,27 @@
-<router-outlet></router-outlet>
+<ng-container *ngIf="showNav; else noNav">
+  <div class="cl-shell">
+    <header class="cl-topbar">
+      <app-nav-bar></app-nav-bar>
+      <app-search-bar class="cl-topbar__search"></app-search-bar>
+      <button mat-icon-button class="cl-topbar__action" (click)="toggleDark()">
+        <mat-icon>{{ isDark ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+      <button mat-icon-button class="cl-topbar__logout" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </header>
+    <main class="cl-page" [@routeAnim]="outlet.isActivated ? outlet.activatedRoute : ''">
+      <router-outlet #outlet="outlet"></router-outlet>
+    </main>
+  </div>
+</ng-container>
+
+<ng-template #noNav>
+  <router-outlet></router-outlet>
+</ng-template>
+
+<button *ngIf="showScrollTop" class="scroll-top-btn" (click)="scrollToTop()">
+  <mat-icon>keyboard_arrow_up</mat-icon>
+</button>
+<app-toast></app-toast>
+<app-confirm-dialog></app-confirm-dialog>

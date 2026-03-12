@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd '/c/Users/Karlo Cvitak/WebstormProjects/ChapterLink_Server' && npx tsc --noEmit 2>&1 | head -60)",
+      "Bash(cd '/c/Users/Karlo Cvitak/WebstormProjects/ChapterLink_Server' && ./node_modules/.bin/tsc --noEmit 2>&1 | head -80)",
+      "Bash(grep -n \"app.use\\\\|router\\\\|mount\" \"C:/Users/Karlo Cvitak/WebstormProjects/Chapterlink_Server/src/app.ts\" 2>/dev/null || grep -rn \"app.use\" \"C:/Users/Karlo Cvitak/WebstormProjects/Chapterlink_Server/src/\" --include=\"*.ts\" | head -30)"
+    ]
+  }
+}

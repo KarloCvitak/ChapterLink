@@ -1,0 +1,24 @@
+<a routerLink="/" class="cl-brand">
+  <mat-icon class="cl-brand__icon">auto_stories</mat-icon>
+  <span class="cl-brand__name">ChapterLink</span>
+</a>
+
+<nav class="cl-nav">
+  <a mat-button
+     routerLink="/"
+     [routerLinkActiveOptions]="{ exact: true }"
+     routerLinkActive="is-active"
+     class="cl-nav__item">
+    <mat-icon>home</mat-icon>
+    <span class="cl-nav__label">Home</span>
+  </a>
+
+  <a mat-button
+     *ngIf="userId"
+     [routerLink]="['/profile', userId]"
+     routerLinkActive="is-active"
+     class="cl-nav__item">
+    <mat-icon>person</mat-icon>
+    <span class="cl-nav__label">Profile</span>
+  </a>
+</nav>

@@ -1,116 +1,139 @@
-<div class="mt-6">
-  <h3 class="text-2xl font-bold mb-4 text-center">Reviews</h3>
+<div class="critic">
 
-  <!-- Review Submission -->
-  <div *ngIf="userId" class="mb-6 bg-white p-6 rounded-lg shadow-md">
-    <textarea [(ngModel)]="newCritic.review_text" class="w-full p-3 border border-gray-300 rounded-lg mb-4" placeholder="Write your review here"></textarea>
-    <div class="flex mb-4">
-      <ng-container *ngFor="let star of [1, 2, 3, 4, 5]">
-        <svg
-          (click)="newCritic.rating = star"
-          [ngClass]="{'text-yellow-500': star <= newCritic.rating, 'text-gray-300': star > newCritic.rating}"
-          class="w-8 h-8 cursor-pointer"
-          fill="currentColor"
-          viewBox="0 0 20 20"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M9.049 2.927C9.237 2.645 9.616 2.645 9.804 2.927L11.223 5.241C11.335 5.434 11.535 5.554 11.753 5.577L14.344 5.829C14.668 5.861 14.8 6.267 14.575 6.48L12.611 8.359C12.458 8.504 12.389 8.722 12.429 8.934L12.914 11.493C12.982 11.835 12.637 12.104 12.32 11.94L10.005 10.705C9.811 10.61 9.602 10.61 9.409 10.705L7.094 11.94C6.777 12.104 6.432 11.835 6.5 11.493L6.985 8.934C7.025 8.722 6.957 8.504 6.803 8.359L4.839 6.48C4.614 6.267 4.746 5.861 5.07 5.829L7.661 5.577C7.879 5.554 8.079 5.434 8.191 5.241L9.61 2.927H9.049Z"/>
-        </svg>
-      </ng-container>
+  <h2 class="critic__heading">Reviews</h2>
+
+  <!-- ── Rating summary ─────────────────────────────────── -->
+  <div *ngIf="critics.length > 0" class="rating-summary">
+    <div class="rating-summary__score">
+      <span class="rating-summary__avg">{{ ratingStats.avg }}</span>
+      <span class="rating-summary__outof">/5</span>
+      <p class="rating-summary__total">{{ critics.length }} {{ critics.length === 1 ? 'review' : 'reviews' }}</p>
     </div>
-    <button (click)="addCritic()" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition">Submit Review</button>
+    <div class="rating-summary__bars">
+      <div *ngFor="let d of ratingStats.dist" class="rating-bar">
+        <span class="rating-bar__label">{{ d.star }}★</span>
+        <div class="rating-bar__track">
+          <div class="rating-bar__fill" [style.width.%]="d.pct"></div>
+        </div>
+        <span class="rating-bar__count">{{ d.count }}</span>
+      </div>
+    </div>
   </div>
 
-  <!-- Existing Reviews -->
-  <ul *ngIf="critics.length > 0" class="space-y-6">
-    <li *ngFor="let critic of critics" class="bg-white p-6 rounded-lg shadow-md relative">
-      <div class="flex justify-between items-start">
-        <div class="flex-1">
+  <!-- ── Write a review ─────────────────────────────────── -->
+  <div *ngIf="userId" class="write-review cl-card">
+    <h3 class="write-review__title">Write a Review</h3>
+    <textarea [(ngModel)]="newCritic.review_text"
+              class="write-review__textarea"
+              rows="3"
+              placeholder="What did you think of this book?"></textarea>
+    <div class="write-review__footer">
+      <div class="write-review__stars">
+        <ng-container *ngFor="let star of [1,2,3,4,5]">
+          <svg (click)="newCritic.rating = star"
+               [class.active]="star <= newCritic.rating"
+               class="rstar rstar--interactive"
+               viewBox="0 0 20 20" fill="currentColor">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.15 3.535h3.717c.969 0 1.371 1.24.588 1.81l-3.005 2.18 1.15 3.536c.3.921-.755 1.688-1.539 1.105L10 13.011l-3.004 2.182c-.783.584-1.838-.184-1.539-1.105l1.15-3.536-3.004-2.18c-.783-.57-.38-1.81.588-1.81h3.717l1.15-3.535z"/>
+          </svg>
+        </ng-container>
+        <span class="write-review__rating-label">{{ newCritic.rating > 0 ? newCritic.rating + '/5' : 'Tap to rate' }}</span>
+      </div>
+      <button (click)="addCritic()" class="cl-btn-primary write-review__submit">Post Review</button>
+    </div>
+  </div>
 
+  <!-- ── Review list ─────────────────────────────────────── -->
+  <ul *ngIf="critics.length > 0" class="critic-list">
+    <li *ngFor="let critic of critics" class="critic-card cl-card">
 
+      <!-- Edit mode -->
+      <div *ngIf="critic.editMode" class="critic-edit">
+        <textarea [(ngModel)]="critic.editCriticData.review_text" class="critic-edit__ta" rows="3"></textarea>
+        <div class="critic-edit__stars">
+          <ng-container *ngFor="let star of [1,2,3,4,5]">
+            <svg (click)="critic.editCriticData.rating = star"
+                 [class.active]="star <= critic.editCriticData.rating"
+                 class="rstar rstar--interactive"
+                 viewBox="0 0 20 20" fill="currentColor">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.15 3.535h3.717c.969 0 1.371 1.24.588 1.81l-3.005 2.18 1.15 3.536c.3.921-.755 1.688-1.539 1.105L10 13.011l-3.004 2.182c-.783.584-1.838-.184-1.539-1.105l1.15-3.536-3.004-2.18c-.783-.57-.38-1.81.588-1.81h3.717l1.15-3.535z"/>
+            </svg>
+          </ng-container>
+        </div>
+        <div class="critic-edit__actions">
+          <button (click)="updateCritic(critic)" class="cl-btn-primary">Save</button>
+          <button (click)="cancelEdit(critic)" class="cl-btn-secondary">Cancel</button>
+        </div>
+      </div>
 
-          <div class="flex-shrink-0">
-            <div class="h-10 w-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">
-              {{ getUserInitials(critic.User.username) }}
+      <!-- Display mode -->
+      <ng-container *ngIf="!critic.editMode">
+        <div class="critic-card__body">
 
-
+          <!-- User -->
+          <a [routerLink]="['/profile', critic.user_id]" class="critic-card__user">
+            <span class="cl-avatar critic-card__avatar">{{ getUserInitials(critic.User.username) }}</span>
+            <div>
+              <p class="critic-card__username">{{ critic.User.username }}</p>
+              <p class="critic-card__date">{{ critic.created_at | date:'MMM d, y' }}</p>
             </div>
+          </a>
 
-            <a [routerLink]="['/profile', userId]" class="block mt-2 text-sm font-medium text-gray-700 hover:underline">
-              <p class="font-semibold text-lg">{{ critic.User.username }}</p>
-            </a>
-
-          </div>
-
-
-          <!-- Display Star Rating -->
-          <div class="flex mb-2">
-            <ng-container *ngFor="let star of [1, 2, 3, 4, 5]">
-              <svg
-                [ngClass]="{'text-yellow-500': star <= critic.rating, 'text-gray-300': star > critic.rating}"
-                class="w-5 h-5"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path d="M9.049 2.927C9.237 2.645 9.616 2.645 9.804 2.927L11.223 5.241C11.335 5.434 11.535 5.554 11.753 5.577L14.344 5.829C14.668 5.861 14.8 6.267 14.575 6.48L12.611 8.359C12.458 8.504 12.389 8.722 12.429 8.934L12.914 11.493C12.982 11.835 12.637 12.104 12.32 11.94L10.005 10.705C9.811 10.61 9.602 10.61 9.409 10.705L7.094 11.94C6.777 12.104 6.432 11.835 6.5 11.493L6.985 8.934C7.025 8.722 6.957 8.504 6.803 8.359L4.839 6.48C4.614 6.267 4.746 5.861 5.07 5.829L7.661 5.577C7.879 5.554 8.079 5.434 8.191 5.241L9.61 2.927H9.049Z"/>
+          <!-- Stars -->
+          <div class="critic-card__stars">
+            <ng-container *ngFor="let star of [1,2,3,4,5]">
+              <svg [class.active]="star <= critic.rating" class="rstar" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.15 3.535h3.717c.969 0 1.371 1.24.588 1.81l-3.005 2.18 1.15 3.536c.3.921-.755 1.688-1.539 1.105L10 13.011l-3.004 2.182c-.783.584-1.838-.184-1.539-1.105l1.15-3.536-3.004-2.18c-.783-.57-.38-1.81.588-1.81h3.717l1.15-3.535z"/>
               </svg>
             </ng-container>
+            <span class="critic-card__rating-num">{{ critic.rating }}/5</span>
           </div>
-          <p class="text-gray-700 mb-2">{{ critic.review_text }}</p>
-          <p class="text-gray-500 text-sm">Reviewed on: {{ critic.created_at | date }}</p>
-          <div class="flex items-center mt-2">
-            <button
-              (click)="toggleLike(critic.critic_id)"
-              class="flex items-center text-gray-500 hover:text-red-500 transition-colors"
-            >
-              <span [ngClass]="userLikesMap[critic.critic_id] ? 'text-red-500' : ''">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
-                </svg>
+
+          <!-- Text -->
+          <p class="critic-card__text">{{ critic.review_text }}</p>
+
+          <!-- Footer -->
+          <div class="critic-card__footer">
+            <!-- Like -->
+            <div class="like-widget">
+              <button (click)="toggleLike(critic.critic_id)"
+                      [class.liked]="likeState[critic.critic_id]?.hasLiked"
+                      class="like-widget__btn">
+                <mat-icon>{{ likeState[critic.critic_id]?.hasLiked ? 'favorite' : 'favorite_border' }}</mat-icon>
+              </button>
+              <span class="like-widget__count"
+                    (mouseenter)="toggleHover(critic.critic_id, true)"
+                    (mouseleave)="toggleHover(critic.critic_id, false)">
+                {{ likeState[critic.critic_id]?.count || 0 }}
+                <div *ngIf="hoverState[critic.critic_id] && (likeState[critic.critic_id]?.users?.length ?? 0) > 0"
+                     class="like-tooltip">
+                  <p class="like-tooltip__label">Liked by</p>
+                  <p *ngFor="let u of likeState[critic.critic_id]?.users" class="like-tooltip__user">{{ u.username }}</p>
+                </div>
               </span>
-              <span class="ml-1">{{ likesCountMap[critic.critic_id] || 0 }}</span>
+            </div>
+
+            <!-- View details -->
+            <button (click)="viewReviewDetails(critic.critic_id)" class="critic-card__view-btn">
+              Discussion <mat-icon>arrow_forward</mat-icon>
             </button>
-            <span
-              class="ml-2 text-sm text-gray-500 hover:text-gray-700 cursor-pointer relative"
-              (mouseenter)="toggleHover(critic.critic_id, true)"
-              (mouseleave)="toggleHover(critic.critic_id, false)"
-            >
-              {{ likesCountMap[critic.critic_id] || 0 }} like(s)
-              <div *ngIf="hoverState[critic.critic_id]" class="absolute bg-white shadow-lg rounded-lg p-4 mt-2 w-48">
-                <h4 class="font-bold mb-2">Liked by:</h4>
-                <ul>
-                  <li *ngFor="let user of likesUserMap[critic.critic_id]">
-                    {{ user.username }}
-                  </li>
-                </ul>
-              </div>
-            </span>
+
+            <!-- Owner actions -->
+            <div *ngIf="critic.user_id === userId || isAdmin" class="critic-card__owner-actions">
+              <button (click)="editCritic(critic)" class="icon-btn icon-btn--edit"><mat-icon>edit</mat-icon></button>
+              <button (click)="deleteCritic(critic.critic_id)" class="icon-btn icon-btn--delete"><mat-icon>delete_outline</mat-icon></button>
+            </div>
           </div>
-        </div>
-        <div *ngIf="critic.user_id === userId || isAdmin" class="flex space-x-2">
-          <button (click)="editCritic(critic)" class="px-3 py-1 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition">Edit</button>
-          <button (click)="deleteCritic(critic.critic_id)" class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 transition">Delete</button>
-        </div>
-      </div>
 
-      <button
-        (click)="viewReviewDetails(critic.critic_id)"
-        class="mt-4 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
-      >
-        View Details
-      </button>
-
-      <div *ngIf="critic.editMode" class="mt-4">
-        <textarea [(ngModel)]="critic.editCriticData.review_text" class="w-full p-2 border border-gray-300 rounded-lg mb-4" placeholder="Edit your review"></textarea>
-        <div class="flex space-x-2">
-          <button (click)="updateCritic(critic)" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">Update</button>
-          <button (click)="cancelEdit(critic)" class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition">Cancel</button>
         </div>
-      </div>
+      </ng-container>
+
     </li>
   </ul>
-  <div *ngIf="critics.length === 0" class="text-center text-lg text-gray-600 mt-6">
-    No reviews found.
+
+  <div *ngIf="critics.length === 0" class="critic__empty-state">
+    <mat-icon>rate_review</mat-icon>
+    <p>No reviews yet. Be the first!</p>
   </div>
+
 </div>

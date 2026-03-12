@@ -36,20 +36,20 @@ export class SearchResultsComponent implements OnInit {
       });
 
       this.searchService.searchUsers(this.query).subscribe(response => {
-        if (response && Array.isArray(response.data)) {
-          this.users = response.data;
+        if (response && Array.isArray(response.users)) {
+          this.users = response.users;
         } else {
-          console.error('Error: response.data is not an array:', response);
+          console.error('Error: response.users is not an array:', response);
         }
       }, error => {
         console.error('Error fetching users:', error);
       });
 
       this.searchService.searchLists(this.query).subscribe(response => {
-        if (response && Array.isArray(response.data)) {
-          this.lists = response.data;
+        if (response && Array.isArray(response.lists)) {
+          this.lists = response.lists;
         } else {
-          console.error('Error: response.data is not an array:', response);
+          console.error('Error: response.lists is not an array:', response);
         }
       }, error => {
         console.error('Error fetching lists:', error);
@@ -66,7 +66,9 @@ export class SearchResultsComponent implements OnInit {
   }
 
   onSelectItem(item: any) {
-    if (item.username) {
+    if (item.list_id) {
+      this.router.navigate(['/custom-lists', item.list_id]);
+    } else if (item.username) {
       this.router.navigate(['/profile', item.user_id]);
     } else if (item.id) {
       this.router.navigate(['/book', item.id]);

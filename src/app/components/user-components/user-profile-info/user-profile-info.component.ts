@@ -19,6 +19,7 @@ export class UserProfileInfoComponent implements OnInit {
   isOwnProfile: boolean = false;
   isEditing: boolean = false;
   newUsername: string = '';
+  followAnim = '';
 
   constructor(private userService: UserService,
               private route: ActivatedRoute,
@@ -55,14 +56,18 @@ export class UserProfileInfoComponent implements OnInit {
   follow(): void {
     this.followService.followUser(this.currentUserId, this.userId).subscribe(() => {
       this.isFollowing = true;
-      this.user.followersCount = (this.user.followersCount || 0) + 1; // Update follower count
+      this.user.followersCount = (this.user.followersCount || 0) + 1;
+      this.followAnim = 'upi__follow-btn--pulse';
+      setTimeout(() => this.followAnim = '', 400);
     });
   }
 
   unfollow(): void {
     this.followService.unfollowUser(this.currentUserId, this.userId).subscribe(() => {
       this.isFollowing = false;
-      this.user.followersCount = (this.user.followersCount || 1) - 1; // Update follower count
+      this.user.followersCount = (this.user.followersCount || 1) - 1;
+      this.followAnim = 'upi__follow-btn--shake';
+      setTimeout(() => this.followAnim = '', 400);
     });
   }
 

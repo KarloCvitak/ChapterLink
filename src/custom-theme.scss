@@ -1,0 +1,68 @@
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+// Custom warm amber palette
+$cl-amber-palette: (
+  50:  #fdf6ed,
+  100: #fae8cc,
+  200: #f0c080,
+  300: #e8a050,
+  400: #d88a3a,
+  500: #C8813A,
+  600: #b06830,
+  700: #8B5E3C,
+  800: #6d4a2e,
+  900: #3D2314,
+  contrast: (
+    50:  #3D2314,
+    100: #3D2314,
+    200: #3D2314,
+    300: #3D2314,
+    400: #ffffff,
+    500: #ffffff,
+    600: #ffffff,
+    700: #ffffff,
+    800: #ffffff,
+    900: #ffffff,
+  )
+);
+
+$cl-sage-palette: (
+  50:  #ebf4ec,
+  100: #c8e3cb,
+  200: #a2cfa8,
+  300: #7cba84,
+  400: #5B8A62,
+  500: #4a7a50,
+  600: #3a6a40,
+  700: #2a5a30,
+  contrast: (
+    50:  #3D2314,
+    100: #3D2314,
+    200: #3D2314,
+    300: #3D2314,
+    400: #ffffff,
+    500: #ffffff,
+    600: #ffffff,
+    700: #ffffff,
+  )
+);
+
+$ChapterLink-primary: mat.define-palette($cl-amber-palette, 500, 200, 700);
+$ChapterLink-accent:  mat.define-palette($cl-sage-palette, 400, 100, 600);
+$ChapterLink-warn:    mat.define-palette(mat.$red-palette);
+
+$ChapterLink-theme: mat.define-light-theme((
+  color: (
+    primary: $ChapterLink-primary,
+    accent:  $ChapterLink-accent,
+    warn:    $ChapterLink-warn,
+  ),
+  typography: mat.define-typography-config(
+    $font-family: 'Inter, system-ui, sans-serif',
+  ),
+  density: 0
+));
+
+@include mat.all-component-themes($ChapterLink-theme);

@@ -24,7 +24,22 @@ export class UserRoleDashboardComponent implements OnInit {
   loadUsersAndRoles() {
     this.roleService.getAllUsersAndRoles().subscribe(
       data => {
-        this.users = data.users;
+        const userMap: Record<number, any> = {};
+        for (const ur of (data.userRoles ?? [])) {
+          if (!userMap[ur.user_id]) {
+            userMap[ur.user_id] = {
+              user_id: ur.user_id,
+              username: ur.User?.username,
+              email: ur.User?.email,
+              Roles: [],
+            };
+          }
+          userMap[ur.user_id].Roles.push({
+            role_id: ur.role_id,
+            role_name: ur.Role?.role_name,
+          });
+        }
+        this.users = Object.values(userMap);
       },
       error => {
         console.error('Error fetching users and roles', error);

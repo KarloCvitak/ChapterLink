@@ -1,38 +1,60 @@
-<!-- login.component.html -->
-<div class="login-container">
-  <div class="login-box">
-    <div class="header">
-      <h1 class="logo">ChapterLink</h1>
-      <h2 class="subtitle">Connect with fellow book lovers</h2>
-    </div>
+<div class="auth-page">
 
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="form">
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Email address</mat-label>
-        <input matInput type="email" formControlName="email" placeholder="you@example.com" required>
-        <mat-error *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.errors?.['required']">
-          Email is required
-        </mat-error>
-        <mat-error *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.errors?.['email']">
-          Invalid email format
-        </mat-error>
-      </mat-form-field>
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Password</mat-label>
-        <input matInput type="password" formControlName="password" placeholder="••••••••" required>
-        <mat-error *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.errors?.['required']">
-          Password is required
-        </mat-error>
-      </mat-form-field>
-
-      <button mat-raised-button color="accent" type="submit" class="login-button" [disabled]="loginForm.invalid">
-        Login
-      </button>
-
-      <div class="register-link">
-        <span>New to ChapterLink? </span>
-        <a routerLink="/register" class="link">Join now</a>
+  <!-- Left panel: branding -->
+  <div class="auth-page__brand">
+    <div class="auth-page__brand-inner">
+      <mat-icon class="auth-page__brand-icon">auto_stories</mat-icon>
+      <h1 class="auth-page__brand-name">ChapterLink</h1>
+      <p class="auth-page__brand-tagline">
+        Discover books. Share thoughts.<br>Connect with readers.
+      </p>
+      <div class="auth-page__brand-dots">
+        <span></span><span></span><span></span>
       </div>
-    </form>
+    </div>
   </div>
+
+  <!-- Right panel: form -->
+  <div class="auth-page__form-panel">
+    <div class="auth-form">
+
+      <div class="auth-form__header">
+        <h2 class="auth-form__title">Welcome back</h2>
+        <p class="auth-form__sub">Sign in to your reading community</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form__body">
+
+        <mat-form-field appearance="fill" class="auth-form__field cl-mat-field">
+          <mat-label>Email address</mat-label>
+          <input matInput type="email" formControlName="email" placeholder="you@example.com">
+          <mat-error *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.errors?.['required']">
+            Email is required
+          </mat-error>
+          <mat-error *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.errors?.['email']">
+            Invalid email format
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="auth-form__field cl-mat-field">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" formControlName="password" placeholder="••••••••">
+          <mat-error *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.errors?.['required']">
+            Password is required
+          </mat-error>
+        </mat-form-field>
+
+        <button type="submit" class="cl-btn-primary auth-form__submit" [disabled]="loginForm.invalid">
+          Sign In
+        </button>
+
+        <p class="auth-form__switch">
+          New to ChapterLink?&nbsp;
+          <a routerLink="/register" class="auth-form__link">Create an account</a>
+        </p>
+
+      </form>
+    </div>
+  </div>
+
 </div>

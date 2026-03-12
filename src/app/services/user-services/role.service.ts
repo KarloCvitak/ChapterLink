@@ -1,38 +1,31 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { USER_ENDPOINTS } from '../../url_constants/urlConstants';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class RoleService {
-  private baseUrl = 'http://localhost:3000/api/user-roles';
+  private readonly baseUrl = USER_ENDPOINTS.ROLES;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
-
-  // Get roles for a specific user
+  /** GET /api/user_roles/user/:userId → { userRoles: [{role_id, Role: {role_name}}] } */
   getUserRoles(userId: number | null): Observable<any> {
-    return this.http.get(`${this.baseUrl}/${userId}/roles`);
+    return this.http.get(`${this.baseUrl}/user/${userId}`);
   }
 
-  // Get all users and their roles
+  /** GET /api/user_roles/ → { userRoles: [{user_id, role_id, User, Role}] } */
   getAllUsersAndRoles(): Observable<any> {
     return this.http.get(this.baseUrl);
   }
 
-  // Add a role to a user
+  /** POST /api/user_roles/ body: {user_id, role_id} */
   addRoleToUser(userId: number, roleId: number): Observable<any> {
-    return this.http.post(`${this.baseUrl}/${userId}/roles/${roleId}`, {});
+    return this.http.post(this.baseUrl, { user_id: userId, role_id: roleId });
   }
 
-  // Remove a role from a user
+  /** DELETE /api/user_roles/user/:userId/role/:roleId */
   removeRoleFromUser(userId: number, roleId: number): Observable<any> {
-    return this.http.delete(`${this.baseUrl}/${userId}/roles/${roleId}`);
-  }
-
-  // Update a user's roles
-  updateUserRoles(userId: number, roleIds: number[]): Observable<any> {
-    return this.http.put(`${this.baseUrl}/${userId}/roles`, { roleIds });
+    return this.http.delete(`${this.baseUrl}/user/${userId}/role/${roleId}`);
   }
 }

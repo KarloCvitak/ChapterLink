@@ -1,40 +1,40 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { USER_BOOK_ENDPOINTS } from '../../url_constants/urlConstants';
+import { GoogleBooksVolume, toUserBook } from '../../models/models';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class UserBookService {
-  private apiUrl = 'http://localhost:3000/api/user_book';
+  private readonly baseUrl = USER_BOOK_ENDPOINTS.BASE;
 
   constructor(private http: HttpClient) {}
 
   updateBookStatus(bookId: number, statusId: number): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/${bookId}`, { status_id: statusId });
+    return this.http.put<any>(`${this.baseUrl}/${bookId}`, { status_id: statusId });
   }
 
-  addBookToUserStatus(userId: number | null, bookData: any, statusId: number): Observable<any> {
-    const userBookData = {
+  addBookToUserStatus(userId: number | null, bookData: GoogleBooksVolume, statusId: number): Observable<any> {
+    const payload = {
+      ...toUserBook(bookData),
       user_id: userId,
-      google_books_id: bookData.id,
-      title: bookData.volumeInfo.title,
-      authors: bookData.volumeInfo.authors ? bookData.volumeInfo.authors.join(', ') : '',
-      cover_image: bookData.volumeInfo.imageLinks ? bookData.volumeInfo.imageLinks.thumbnail : '',
-      published_date: bookData.volumeInfo.publishedDate,
-      status_id: statusId
+      status_id: statusId,
     };
-    return this.http.post(`${this.apiUrl}`, userBookData);
+    return this.http.post(this.baseUrl, payload);
   }
 
   getBookStatus(userId: number, googleBooksId: string): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/status`, { params: { user_id: userId, google_books_id: googleBooksId } });
-  }
-  getBooksByStatus(userId: number | null, statusId: number | null): Observable<any> {
-    return this.http.get(`${this.apiUrl}/user/${userId}/status/${statusId}`);
-  }
-  removeBookStatus(userId: number, bookId: string): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${userId}/${bookId}/status`);
+    const params = new HttpParams()
+      .set('user_id', userId)
+      .set('google_books_id', googleBooksId);
+    return this.http.get<any>(`${this.baseUrl}/status`, { params });
   }
 
+  getBooksByStatus(userId: number | null, statusId: number | null): Observable<any> {
+    return this.http.get(`${this.baseUrl}/user/${userId}/status/${statusId}`);
+  }
+
+  removeBookStatus(userId: number, bookId: string): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/${userId}/${bookId}/status`);
+  }
 }

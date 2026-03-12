@@ -1,6 +1,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Location } from '@angular/common';
 import { SearchService } from '../../../services/portal-services/search.service';
 import { UserBookService } from '../../../services/portal-services/user-book.service';
 import { AuthService } from '../../../services/auth-services/auth.service';
@@ -20,6 +21,7 @@ export class BookDetailComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
+    private location: Location,
     private searchService: SearchService,
     private userBookService: UserBookService,
     private authService: AuthService,
@@ -67,6 +69,8 @@ export class BookDetailComponent implements OnInit {
     }
   }
 
+
+  goBack(): void { this.location.back(); }
 
   isActive(statusId: number): boolean {
     return this.currentStatus === statusId;

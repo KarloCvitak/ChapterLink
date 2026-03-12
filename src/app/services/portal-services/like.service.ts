@@ -1,27 +1,32 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { LIKE_ENDPOINTS } from '../../url_constants/urlConstants';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class LikeService {
-  private apiUrl = 'http://localhost:3000/api/likes'; // Update to your API URL
+  private readonly baseUrl = LIKE_ENDPOINTS.BASE;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
-  getLikesForReview(critic_id: number): Observable<any> {
-    return this.http.get(`${this.apiUrl}/critic/${critic_id}`);
+  getLikesForReview(criticId: number): Observable<any> {
+    return this.http.get(`${this.baseUrl}/critic/${criticId}`);
   }
 
-  likeReview(criticId: string, userId: number): Observable<any> {
-    return this.http.post<any>(this.apiUrl, { critic_id: criticId, user_id: userId });
+  likeReview(criticId: string | number, userId: number): Observable<any> {
+    return this.http.post<any>(this.baseUrl, { critic_id: criticId, user_id: userId });
   }
 
-  destoryLikesFromAReview(critic_id: number): Observable<any>{
-    return this.http.delete<any>(`${this.apiUrl}/critic/${critic_id}`);  }
+  getTopLikes(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/top-critics`);
+  }
 
-  unlikeReview(criticId: string, userId: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/${criticId}/${userId}`);
+  /** Removes all likes for a review (called before deleting a review) */
+  destroyLikesFromAReview(criticId: number): Observable<any> {
+    return this.http.delete<any>(`${this.baseUrl}/critic/${criticId}`);
+  }
+
+  unlikeReview(criticId: string | number, userId: number): Observable<any> {
+    return this.http.delete<any>(`${this.baseUrl}/${criticId}/${userId}`);
   }
 }

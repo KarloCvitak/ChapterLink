@@ -1,190 +1,206 @@
-// critic.component.ts
 import { Component, Input, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { CriticService } from '../../../services/portal-services/critic.service';
-import { AuthService } from '../../../services/auth-services/auth.service';
 import { UserBookService } from '../../../services/portal-services/user-book.service';
-import { SearchService } from "../../../services/portal-services/search.service";
-import { LikeService } from "../../../services/portal-services/like.service";
-import {Router} from "@angular/router";
-import {RoleService} from "../../../services/user-services/role.service";
-import {UserService} from "../../../services/user-services/user.service";
+import { SearchService } from '../../../services/portal-services/search.service';
+import { LikeService } from '../../../services/portal-services/like.service';
+import { RoleService } from '../../../services/user-services/role.service';
+import { UserService } from '../../../services/user-services/user.service';
+import { ToastService } from '../../../services/toast.service';
+import { Review, Like, LikeUser, GoogleBooksVolume, ReviewLikeState } from '../../../models/models';
+import { burstConfetti } from '../../../utils/confetti';
 
 @Component({
   selector: 'app-critic',
   templateUrl: './critic.component.html',
-  styleUrls: ['./critic.component.css']
+  styleUrls: ['./critic.component.css'],
 })
 export class CriticComponent implements OnInit {
   @Input() bookId!: string;
+
   userId: number | null = null;
   critics: any[] = [];
   newCritic = { rating: 0, review_text: '' };
-  book: any;
+  book: GoogleBooksVolume | null = null;
   currentStatus: number | null = null;
-  isAdmin: boolean = false;
-  likesCountMap: { [criticId: number]: number } = {};
-  userLikesMap: { [criticId: number]: boolean } = {};
-  likesUserMap: { [criticId: number]: any[] } = {}; // Map to store users who liked
+  isAdmin = false;
 
-  hoverState: { [criticId: number]: boolean } = {}; // Manage hover state
+  hoverState: Record<number, boolean> = {};
+  likeState: Partial<Record<number, ReviewLikeState>> = {};
 
   constructor(
     private criticService: CriticService,
-    private authService: AuthService,
     private searchService: SearchService,
     private likeService: LikeService,
     private bookService: UserBookService,
     private router: Router,
     private roleService: RoleService,
-    private userService: UserService
+    private userService: UserService,
+    private toastService: ToastService
   ) {}
 
-  getUserInitials(username: string | null): string {
-    if (username) {
-      return username.slice(0, 2).toUpperCase();
-    }
-    return 'NA';  // Default value if username is null or empty
-  }
-  ngOnInit() {
+  ngOnInit(): void {
     this.userId = this.userService.getCurrentUserId();
-    this.checkIfAdmin(this.userId);
-    this.searchService.searchBookById(this.bookId).subscribe(book => {
-      this.book = book;
-      this.loadCritics();
-      if (this.userId) {
-        this.getCurrentStatus();
-      }
+    this.checkIfAdmin();
+    this.searchService.searchBookById(this.bookId).subscribe({
+      next: (book) => {
+        this.book = book;
+        this.loadCritics();
+        if (this.userId) this.getCurrentStatus();
+      },
     });
   }
 
-  checkIfAdmin(userId: number | null): void {
-    this.roleService.getUserRoles(userId).subscribe(response => {
-      this.isAdmin = response.roles.some((role: any) => role.role_name === 'Admin');
+  checkIfAdmin(): void {
+    this.roleService.getUserRoles(this.userId).subscribe({
+      next: (response) => {
+        this.isAdmin = response.roles?.some((r: any) => r.role_name === 'Admin') ?? false;
+      },
     });
   }
 
+  loadCritics(): void {
+    if (!this.book) return;
+    this.criticService.getCriticsForBookByGoogleID(this.book.id).subscribe({
+      next: (response) => {
+        if (response.status !== 'OK') return;
+        this.critics = [...response.reviews]
+          .sort(
+            (a: Review, b: Review) =>
+              new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+          )
+          .map((c: Review) => ({ ...c, editMode: false, editCriticData: { ...c } }));
 
-  viewReviewDetails(criticId: number) {
-    this.router.navigate([`/review/${criticId}`]);
-  }
-
-  getLikes(critic_id: number) {
-    this.likeService.getLikesForReview(critic_id).subscribe(response => {
-      if (response.status === 'OK') {
-        const likes = response.likes as { like_id: number, critic_id: number, user_id: number, created_at: Date, User: { username: string } }[];
-        // Initialize maps
-        this.likesCountMap[critic_id] = likes.length;
-
-        this.userLikesMap[critic_id] = likes.some(like => like.user_id === this.userId);
-
-        // Map users who liked
-        this.likesUserMap[critic_id] = likes.map(like => ({ user_id: like.user_id, username: like.User.username }));
-      }
+        this.critics.forEach((c) => this.loadLikes(c.critic_id));
+      },
     });
   }
 
-  toggleLike(critic_id: any) {
-    if (this.userId) {
-      const hasLiked = this.userLikesMap[critic_id];
-      if (hasLiked) {
-        this.likeService.unlikeReview(critic_id, this.userId).subscribe(response => {
-          if (response.status === 'OK') {
-            this.likesCountMap[critic_id] = (this.likesCountMap[critic_id] || 0) - 1;
-            this.userLikesMap[critic_id] = false;
-            this.getLikes(critic_id); // Refresh likes data
+  loadLikes(criticId: number): void {
+    this.likeService.getLikesForReview(criticId).subscribe({
+      next: (response) => {
+        if (response.status !== 'OK') return;
+        const likes = response.likes as Like[];
+        this.likeState[criticId] = {
+          count: likes.length,
+          hasLiked: likes.some((l) => l.user_id === this.userId),
+          users: likes.map((l): LikeUser => ({ user_id: l.user_id, username: l.User.username })),
+        };
+      },
+    });
+  }
+
+  toggleLike(criticId: number): void {
+    if (!this.userId) return;
+    const state = this.likeState[criticId];
+    if (!state) return;
+
+    if (state.hasLiked) {
+      this.likeService.unlikeReview(criticId, this.userId).subscribe({
+        next: (r) => {
+          if (r.status === 'OK') {
+            this.loadLikes(criticId);
+            this.toastService.show('Like removed', 'info');
           }
-        });
-      } else {
-        this.likeService.likeReview(critic_id, this.userId).subscribe(response => {
-          if (response.status === 'OK') {
-            this.likesCountMap[critic_id] = (this.likesCountMap[critic_id] || 0) + 1;
-            this.userLikesMap[critic_id] = true;
-            this.getLikes(critic_id); // Refresh likes data
+        },
+      });
+    } else {
+      this.likeService.likeReview(criticId, this.userId).subscribe({
+        next: (r) => {
+          if (r.status === 'OK') {
+            this.loadLikes(criticId);
+            this.toastService.show('Liked!', 'success');
           }
-        });
-      }
+        },
+      });
     }
   }
 
-  loadCritics() {
-    this.criticService.getCriticsForBookByGoogleID(this.book.id).subscribe(response => {
-      if (response.status === 'OK') {
-        this.critics = response.reviews
-          .map((critic: any) => ({
-            ...critic,
-            editMode: false,
-            editCriticData: { ...critic }
-          }))
-          // Sort critics by created_at date
-          .sort((a: { created_at: string }, b: { created_at: string }) =>
-            new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-          );
+  addCritic(): void {
+    if (!this.userId || !this.book) return;
+    const isFirst = this.critics.length === 0;
 
-        // Fetch likes for each critic
-        this.critics.forEach(critic => this.getLikes(critic.critic_id));
-      }
-    });
-  }
-
-
-
-  addCritic() {
-    if (this.userId && this.bookId) {
-      this.bookService.addBookToUserStatus(this.userId, this.book, 1).subscribe(() => {
-        const criticData = {
-          user_id: this.userId,
+    this.bookService.addBookToUserStatus(this.userId, this.book, 1).subscribe({
+      next: () => {
+        const criticData: Partial<Review> = {
+          user_id: this.userId!,
           google_books_id: this.bookId,
           rating: this.newCritic.rating,
-          review_text: this.newCritic.review_text
+          review_text: this.newCritic.review_text,
         };
-
-        this.criticService.addCritic(criticData).subscribe(response => {
-          if (response.status === 'OK') {
-            this.loadCritics();
-            this.newCritic = { rating: 0, review_text: '' };
-          }
+        this.criticService.addCritic(criticData).subscribe({
+          next: (response) => {
+            if (response.status === 'OK') {
+              this.loadCritics();
+              this.newCritic = { rating: 0, review_text: '' };
+              this.toastService.show('Review posted!', 'success');
+              if (isFirst) burstConfetti();
+            }
+          },
         });
-      });
-    }
-  }
-
-  getCurrentStatus() {
-    if (this.userId && this.book) {
-      this.bookService.getBookStatus(this.userId, this.book.id).subscribe(response => {
-        if (response.status === 'OK') {
-          this.currentStatus = response.status_id;
-        }
-      });
-    }
-  }
-
-  deleteCritic(criticId: number) {
-    this.criticService.deleteCritic(criticId).subscribe(response => {
-      if (response.status === 'OK') {
-        this.loadCritics();
-      }
+      },
     });
   }
 
-  editCritic(critic: any) {
+  getCurrentStatus(): void {
+    if (!this.userId || !this.book) return;
+    this.bookService.getBookStatus(this.userId, this.book.id).subscribe({
+      next: (response) => {
+        if (response.status === 'OK') this.currentStatus = response.status_id;
+      },
+    });
+  }
+
+  editCritic(critic: any): void {
     critic.editMode = true;
   }
 
-  cancelEdit(critic: any) {
+  cancelEdit(critic: any): void {
     critic.editMode = false;
     critic.editCriticData = { ...critic };
   }
 
-  updateCritic(critic: any) {
-    this.criticService.updateCritic(critic.editCriticData.critic_id, critic.editCriticData).subscribe(response => {
-      if (response.status === 'OK') {
-        this.loadCritics();
-      }
+  updateCritic(critic: any): void {
+    this.criticService.updateCritic(critic.editCriticData.critic_id, critic.editCriticData).subscribe({
+      next: (response) => {
+        if (response.status === 'OK') {
+          this.loadCritics();
+          this.toastService.show('Review updated', 'success');
+        }
+      },
     });
   }
 
-  // Toggle hover state
-  toggleHover(critic_id: number, state: boolean) {
-    this.hoverState[critic_id] = state;
+  deleteCritic(criticId: number): void {
+    this.criticService.deleteCritic(criticId).subscribe({
+      next: (response) => {
+        if (response.status === 'OK') {
+          this.loadCritics();
+          this.toastService.show('Review deleted', 'info');
+        }
+      },
+    });
+  }
+
+  get ratingStats(): { avg: string; dist: { star: number; count: number; pct: number }[] } {
+    if (!this.critics.length) return { avg: '0', dist: [] };
+    const avg = this.critics.reduce((s: number, c: any) => s + c.rating, 0) / this.critics.length;
+    const dist = [5,4,3,2,1].map(star => {
+      const count = this.critics.filter((c: any) => c.rating === star).length;
+      return { star, count, pct: Math.round((count / this.critics.length) * 100) };
+    });
+    return { avg: avg.toFixed(1), dist };
+  }
+
+  viewReviewDetails(criticId: number): void {
+    this.router.navigate(['/review', criticId]);
+  }
+
+  toggleHover(criticId: number, visible: boolean): void {
+    this.hoverState[criticId] = visible;
+  }
+
+  getUserInitials(username: string | null): string {
+    return username ? username.slice(0, 2).toUpperCase() : 'NA';
   }
 }

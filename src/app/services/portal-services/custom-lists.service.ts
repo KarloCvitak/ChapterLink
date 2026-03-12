@@ -1,30 +1,26 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { LIST_ENDPOINTS, LIST_BOOK_ENDPOINTS } from '../../url_constants/urlConstants';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class CustomListsService {
+  private readonly baseUrl = LIST_ENDPOINTS.BASE;
+  private readonly listBookUrl = LIST_BOOK_ENDPOINTS.BASE;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
-  private apiUrl1 = 'http://localhost:3000/api/lists';
-  private apiUrl2 = 'http://localhost:3000/api/lists_book';
-
-
-  getAllListsFromAUser(user_id: number | null): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl1}/${user_id}`);
+  /** GET /api/lists/user/:userId */
+  getAllListsFromAUser(userId: number | null): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/user/${userId}`);
   }
 
-  getAllBooksFromTheList(list_id: number){
-    return this.http.get<any>(`${this.apiUrl1}/listBooks/${list_id}`);
-
+  /** GET /api/lists_book/list/:listId */
+  getAllBooksFromTheList(listId: number): Observable<any> {
+    return this.http.get<any>(`${this.listBookUrl}/list/${listId}`);
   }
 
-  deleteList(list_id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl1}/${list_id}`);
+  deleteList(listId: number): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/${listId}`);
   }
-
-
 }

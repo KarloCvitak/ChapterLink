@@ -1,0 +1,86 @@
+/* Nav-bar renders as inline flex children of the topbar */
+:host {
+  display: contents;
+}
+
+/* Brand / Logo */
+.cl-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 10px;
+  transition: background 0.2s;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+
+.cl-brand:hover { background: var(--cl-cream); }
+
+.cl-brand__icon {
+  color: var(--cl-amber);
+  font-size: 26px;
+  width: 26px;
+  height: 26px;
+}
+
+.cl-brand__name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--cl-brown);
+  letter-spacing: -0.3px;
+}
+
+/* Nav links */
+.cl-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.cl-nav__item {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px !important;
+  border-radius: 9999px !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: var(--cl-brown-mid) !important;
+  text-decoration: none;
+  transition: background 0.18s, color 0.18s !important;
+  min-width: unset !important;
+}
+
+.cl-nav__item mat-icon {
+  color: var(--cl-brown-light);
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  transition: color 0.18s;
+}
+
+.cl-nav__item:hover {
+  background: rgba(200,129,58,0.08) !important;
+  color: var(--cl-amber-dark) !important;
+}
+
+.cl-nav__item:hover mat-icon { color: var(--cl-amber) !important; }
+
+.cl-nav__item.is-active {
+  color: var(--cl-amber) !important;
+  font-weight: 600 !important;
+  background: rgba(200,129,58,0.10) !important;
+}
+
+.cl-nav__item.is-active mat-icon { color: var(--cl-amber) !important; }
+
+/* Mobile: hide text labels */
+@media (max-width: 480px) {
+  .cl-brand__name  { display: none; }
+  .cl-nav__label   { display: none; }
+  .cl-nav__item    { padding: 8px 10px !important; }
+}

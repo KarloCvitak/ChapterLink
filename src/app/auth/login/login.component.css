@@ -1,77 +1,146 @@
-.login-container {
+/* ── Auth split-screen layout ──────────────────────────── */
+.auth-page {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Left: brand panel */
+.auth-page__brand {
+  flex: 1;
+  background: linear-gradient(160deg, var(--cl-amber-dark) 0%, var(--cl-amber) 50%, var(--cl-amber-light) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-  background: linear-gradient(135deg, #f5e1f7, #ffe4e1);
-  padding: 20px;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
 }
 
-.login-box {
-  max-width: 400px;
-  width: 100%;
-  background-color: #fff;
-  padding: 30px;
-  border-radius: 20px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+/* Decorative book-page texture */
+.auth-page__brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.03) 0px,
+      rgba(255,255,255,0.03) 1px,
+      transparent 1px,
+      transparent 32px
+    );
+}
+
+.auth-page__brand-inner {
+  position: relative;
+  z-index: 1;
   text-align: center;
+  color: #fff;
 }
 
-.logo {
-  font-size: 2rem;
+.auth-page__brand-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+  opacity: 0.95;
+  display: block;
+  margin: 0 auto 16px;
+}
+
+.auth-page__brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
   font-weight: 800;
-  color: #6a0dad;
-  margin-bottom: 10px;
+  margin: 0 0 16px;
+  letter-spacing: -1px;
+  text-shadow: 0 2px 12px rgba(61,35,20,0.25);
 }
 
-.subtitle {
-  font-size: 1.2rem;
-  color: #9b59b6;
-  margin-bottom: 20px;
+.auth-page__brand-tagline {
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.7;
+  opacity: 0.9;
+  margin: 0 0 40px;
 }
 
-.form {
+.auth-page__brand-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.auth-page__brand-dots span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.5);
+}
+
+.auth-page__brand-dots span:first-child { background: rgba(255,255,255,0.95); }
+
+/* Right: form panel */
+.auth-page__form-panel {
+  width: 480px;
+  flex-shrink: 0;
+  background: var(--cl-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+}
+
+.auth-form { width: 100%; max-width: 380px; }
+
+.auth-form__header { margin-bottom: 32px; }
+
+.auth-form__title {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--cl-brown);
+  margin: 0 0 8px;
+}
+
+.auth-form__sub { font-size: 14px; color: var(--cl-brown-light); margin: 0; }
+
+.auth-form__body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 4px;
 }
 
-.full-width {
+.auth-form__field { width: 100%; }
+
+.auth-form__submit {
   width: 100%;
+  padding: 14px !important;
+  font-size: 15px !important;
+  margin-top: 12px;
+  border-radius: 10px !important;
 }
 
-mat-form-field {
-  width: 100%;  /* Ensure mat-form-field takes full width */
-  margin: 0;  /* Remove any margin that might be causing misalignment */
-  position: relative;
+.auth-form__switch {
+  text-align: center;
+  font-size: 13px;
+  color: var(--cl-brown-light);
+  margin: 16px 0 0;
 }
 
-input.mat-input-element {
-  width: 100%;  /* Make sure the input field fills the available space */
-  padding: 10px;  /* Add some padding to prevent input text from touching the edges */
-}
-
-.login-button {
-  padding: 14px;
-  font-size: 1rem;
-  border-radius: 25px;
-  transition: box-shadow 0.3s;
-}
-
-.login-button:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.register-link {
-  margin-top: 20px;
-  font-size: 0.9rem;
-}
-
-.link {
-  color: #8e44ad;
+.auth-form__link {
+  color: var(--cl-amber);
+  font-weight: 600;
   text-decoration: none;
 }
 
-.link:hover {
-  text-decoration: underline;
+.auth-form__link:hover { color: var(--cl-amber-dark); text-decoration: underline; }
+
+/* ── Responsive ────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .auth-page { flex-direction: column; }
+  .auth-page__brand { padding: 48px 32px 40px; min-height: 240px; flex: none; }
+  .auth-page__brand-name { font-size: 36px; }
+  .auth-page__brand-tagline { font-size: 15px; }
+  .auth-page__form-panel { width: 100%; padding: 40px 24px; }
 }
