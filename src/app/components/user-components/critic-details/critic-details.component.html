@@ -9,6 +9,7 @@
     <img *ngIf="book.volumeInfo.imageLinks?.thumbnail"
          [src]="book.volumeInfo.imageLinks?.thumbnail"
          alt="Cover"
+         imgFade
          class="review-book-hero__cover">
     <div *ngIf="!book.volumeInfo.imageLinks?.thumbnail" class="review-book-hero__cover review-book-hero__cover--empty">
       <mat-icon>menu_book</mat-icon>
@@ -84,7 +85,7 @@
             <a [routerLink]="['/profile', review.user_id]" class="review-detail__reviewer-name">
               {{ review.User.username }}
             </a>
-            <p class="review-detail__reviewer-date">{{ review.created_at | date:'MMMM d, y' }}</p>
+            <p class="review-detail__reviewer-date">{{ review.created_at | relativeTime }}</p>
           </div>
         </div>
 
@@ -113,26 +114,51 @@
     </ng-container>
   </div>
 
-  <!-- ── Comments ───────────────────────────────────────── -->
-  <div class="comments cl-card">
-    <h2 class="comments__heading">Discussion</h2>
+  <!-- ── Discussion ────────────────────────────────────── -->
+  <div class="discussion cl-card">
 
-    <!-- Add comment -->
+    <!-- Discussion header + sort controls -->
+    <div class="discussion__header">
+      <h2 class="discussion__heading">
+        <mat-icon>forum</mat-icon>
+        Discussion
+        <span *ngIf="comments.length > 0" class="discussion__count">{{ comments.length }}</span>
+      </h2>
+      <div class="discussion__sort">
+        <button (click)="setSortOrder('top')"
+                [class.discussion__sort-btn--active]="sortOrder === 'top'"
+                class="discussion__sort-btn">
+          <mat-icon>trending_up</mat-icon> Top
+        </button>
+        <button (click)="setSortOrder('new')"
+                [class.discussion__sort-btn--active]="sortOrder === 'new'"
+                class="discussion__sort-btn">
+          <mat-icon>schedule</mat-icon> New
+        </button>
+      </div>
+    </div>
+
+    <!-- Compose new top-level comment -->
     <div *ngIf="!editingComment" class="comment-compose">
-      <textarea [(ngModel)]="newComment"
-                class="comment-compose__ta"
-                rows="3"
-                placeholder="Share your thoughts on this review…"></textarea>
-      <div class="comment-compose__footer">
-        <button (click)="addComment()" class="cl-btn-primary">Post Comment</button>
+      <span class="cl-avatar comment-compose__avatar">{{ getUserInitials(null) }}</span>
+      <div class="comment-compose__right">
+        <textarea [(ngModel)]="newComment"
+                  class="comment-compose__ta"
+                  rows="3"
+                  placeholder="Share your thoughts on this review…"></textarea>
+        <div class="comment-compose__footer">
+          <button (click)="addComment()" [disabled]="!newComment.trim()" class="cl-btn-primary">
+            <mat-icon>send</mat-icon> Post
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- Comment list -->
     <ul *ngIf="comments.length > 0" class="comment-list">
-      <li *ngFor="let comment of comments" class="comment-item">
+      <li *ngFor="let comment of comments" class="comment-thread">
 
-        <!-- Edit form -->
+        <!-- Top-level comment edit form -->
         <ng-container *ngIf="editingComment?.comment_id === comment.comment_id">
           <div class="comment-edit">
             <textarea [(ngModel)]="editingComment!.comment_text"
@@ -145,26 +171,118 @@
           </div>
         </ng-container>
 
-        <!-- Display -->
+        <!-- Top-level comment display -->
         <ng-container *ngIf="editingComment?.comment_id !== comment.comment_id">
-          <div class="comment-display">
-            <span class="cl-avatar comment-display__avatar">{{ getUserInitials(comment.User.username) }}</span>
-            <div class="comment-display__body">
-              <div class="comment-display__header">
-                <a [routerLink]="['/profile', comment.user_id]" class="comment-display__author">
+          <div class="comment-row">
+            <!-- Vote column -->
+            <div class="comment-row__vote">
+              <button (click)="toggleVote(comment)"
+                      [class.comment-vote--active]="comment.hasVoted"
+                      class="comment-vote-btn"
+                      title="Upvote">
+                <mat-icon>arrow_upward</mat-icon>
+              </button>
+              <span class="comment-vote-count" [class.comment-vote-count--positive]="(comment.upvote_count ?? 0) > 0">
+                {{ comment.upvote_count ?? 0 }}
+              </span>
+            </div>
+
+            <!-- Comment body -->
+            <div class="comment-row__body">
+              <div class="comment-row__header">
+                <span class="cl-avatar comment-row__avatar">{{ getUserInitials(comment.User.username) }}</span>
+                <a [routerLink]="['/profile', comment.user_id]" class="comment-row__author">
                   {{ comment.User.username }}
                 </a>
-                <span class="comment-display__date">{{ comment.created_at | date:'MMM d, y' }}</span>
+                <span class="comment-row__date">{{ comment.created_at | relativeTime }}</span>
               </div>
-              <p class="comment-display__text">{{ comment.comment_text }}</p>
-              <div *ngIf="comment.user_id === userId || isAdmin" class="comment-display__actions">
-                <button (click)="editComment(comment)" class="icon-btn icon-btn--edit">
-                  <mat-icon>edit</mat-icon>
+              <p class="comment-row__text">{{ comment.comment_text }}</p>
+              <div class="comment-row__actions">
+                <button (click)="startReply(comment.comment_id)" class="comment-action-btn">
+                  <mat-icon>reply</mat-icon>
+                  Reply
+                  <span *ngIf="(comment.replies?.length ?? 0) > 0">· {{ comment.replies?.length }}</span>
                 </button>
-                <button (click)="deleteComment(comment.comment_id)" class="icon-btn icon-btn--delete">
-                  <mat-icon>delete_outline</mat-icon>
-                </button>
+                <ng-container *ngIf="comment.user_id === userId || isAdmin">
+                  <button (click)="editComment(comment)" class="icon-btn icon-btn--edit">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button (click)="deleteComment(comment.comment_id)" class="icon-btn icon-btn--delete">
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </ng-container>
               </div>
+
+              <!-- Reply compose box -->
+              <div *ngIf="replyingToId === comment.comment_id" class="reply-compose">
+                <textarea [(ngModel)]="replyText[comment.comment_id]"
+                          class="comment-compose__ta reply-compose__ta"
+                          rows="2"
+                          [placeholder]="'Replying to ' + comment.User.username + '…'"></textarea>
+                <div class="reply-compose__actions">
+                  <button (click)="submitReply(comment)"
+                          [disabled]="!replyText[comment.comment_id]?.trim()"
+                          class="cl-btn-primary">
+                    <mat-icon>send</mat-icon> Reply
+                  </button>
+                  <button (click)="cancelReply()" class="cl-btn-secondary">Cancel</button>
+                </div>
+              </div>
+
+              <!-- Replies -->
+              <ul *ngIf="(comment.replies?.length ?? 0) > 0" class="reply-list">
+                <li *ngFor="let reply of comment.replies" class="reply-item">
+
+                  <!-- Reply edit form -->
+                  <ng-container *ngIf="editingComment?.comment_id === reply.comment_id">
+                    <div class="comment-edit">
+                      <textarea [(ngModel)]="editingComment!.comment_text"
+                                class="comment-edit__ta"
+                                rows="3"></textarea>
+                      <div class="comment-edit__actions">
+                        <button (click)="updateComment()" class="cl-btn-primary">Save</button>
+                        <button (click)="cancelEditComment()" class="cl-btn-secondary">Cancel</button>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <!-- Reply display -->
+                  <ng-container *ngIf="editingComment?.comment_id !== reply.comment_id">
+                    <div class="comment-row comment-row--reply">
+                      <div class="comment-row__vote">
+                        <button (click)="toggleVote(reply)"
+                                [class.comment-vote--active]="reply.hasVoted"
+                                class="comment-vote-btn"
+                                title="Upvote">
+                          <mat-icon>arrow_upward</mat-icon>
+                        </button>
+                        <span class="comment-vote-count" [class.comment-vote-count--positive]="(reply.upvote_count ?? 0) > 0">
+                          {{ reply.upvote_count ?? 0 }}
+                        </span>
+                      </div>
+                      <div class="comment-row__body">
+                        <div class="comment-row__header">
+                          <span class="cl-avatar comment-row__avatar comment-row__avatar--sm">{{ getUserInitials(reply.User.username) }}</span>
+                          <a [routerLink]="['/profile', reply.user_id]" class="comment-row__author">
+                            {{ reply.User.username }}
+                          </a>
+                          <span class="comment-row__date">{{ reply.created_at | relativeTime }}</span>
+                        </div>
+                        <p class="comment-row__text">{{ reply.comment_text }}</p>
+                        <div class="comment-row__actions" *ngIf="reply.user_id === userId || isAdmin">
+                          <button (click)="editComment(reply)" class="icon-btn icon-btn--edit">
+                            <mat-icon>edit</mat-icon>
+                          </button>
+                          <button (click)="deleteComment(reply.comment_id)" class="icon-btn icon-btn--delete">
+                            <mat-icon>delete_outline</mat-icon>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                </li>
+              </ul>
             </div>
           </div>
         </ng-container>
@@ -172,7 +290,7 @@
       </li>
     </ul>
 
-    <p *ngIf="comments.length === 0 && !editingComment" class="comments__empty">
+    <p *ngIf="comments.length === 0 && !editingComment" class="discussion__empty">
       No comments yet. Start the discussion!
     </p>
 

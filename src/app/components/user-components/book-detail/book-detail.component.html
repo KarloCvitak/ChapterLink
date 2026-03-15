@@ -5,10 +5,12 @@
   </button>
 
   <!-- ── Hero: cover + meta ─────────────────────────────── -->
-  <div class="book-hero cl-card">
+  <div class="book-hero cl-card"
+       [style.--hero-bg]="book.volumeInfo.imageLinks?.thumbnail ? 'url(' + book.volumeInfo.imageLinks.thumbnail + ')' : 'none'">
     <img *ngIf="book.volumeInfo.imageLinks?.thumbnail"
          [src]="book.volumeInfo.imageLinks.thumbnail"
          alt="Cover"
+         imgFade
          class="book-hero__cover">
     <div *ngIf="!book.volumeInfo.imageLinks?.thumbnail" class="book-hero__cover-placeholder">
       <mat-icon>menu_book</mat-icon>
@@ -58,6 +60,16 @@
                 [class.book-status-btn--active]="isActive(3)"
                 class="book-status-btn book-status-btn--want">
           <mat-icon>bookmark_border</mat-icon> Want to Read
+        </button>
+
+        <span class="book-hero__status-divider" aria-hidden="true"></span>
+
+        <button (click)="toggleFavorite()"
+                [class.book-fav-btn--active]="isFavorited"
+                class="book-fav-btn"
+                [title]="isFavorited ? 'Remove from favorites' : 'Add to favorites'">
+          <mat-icon>{{ isFavorited ? 'star' : 'star_border' }}</mat-icon>
+          {{ isFavorited ? 'Favorited' : 'Favorite' }}
         </button>
       </div>
     </div>

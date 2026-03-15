@@ -1,8 +1,8 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { UserService } from '../../../services/user-services/user.service';
 import { ActivatedRoute } from '@angular/router';
-import { AuthService } from "../../../services/auth-services/auth.service";
 import {FollowingService} from "../../../services/portal-services/following.service";
+import { getAvatarColor } from '../../../utils/avatar-color';
 
 @Component({
   selector: 'app-user-profile-info',
@@ -17,9 +17,8 @@ export class UserProfileInfoComponent implements OnInit {
   isFollowing: boolean = false;
   currentUserId: number | null = 1;
   isOwnProfile: boolean = false;
-  isEditing: boolean = false;
-  newUsername: string = '';
   followAnim = '';
+  getAvatarColor = getAvatarColor;
 
   constructor(private userService: UserService,
               private route: ActivatedRoute,
@@ -76,31 +75,6 @@ export class UserProfileInfoComponent implements OnInit {
       return username.slice(0, 2).toUpperCase();
     }
     return 'NA';  // Default value if username is null or empty
-  }
-
-  toggleEdit(show: boolean = true): void {
-    this.isEditing = show;
-    if (!show) {
-      this.newUsername = ''; // Clear new username when hiding the form
-    }
-  }
-
-
-  updateUsername(): void {
-    this.userService.checkUsernameEmail(this.newUsername, this.user.email).subscribe(response => {
-      if (!response.usernameInUse) {
-        // Proceed with updating username
-        this.userService.updateUsername(this.currentUserId, this.newUsername).subscribe(() => {
-          this.user.username = this.newUsername;
-          this.toggleEdit(false); // Hide form after updating
-        }, error => {
-          console.error('Error updating username:', error);
-        });
-      } else {
-        // Handle case where username is already in use
-        alert('Username is already taken.');
-      }
-    });
   }
 
 }

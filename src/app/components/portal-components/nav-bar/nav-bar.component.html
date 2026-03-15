@@ -1,24 +1,33 @@
-<a routerLink="/" class="cl-brand">
-  <mat-icon class="cl-brand__icon">auto_stories</mat-icon>
-  <span class="cl-brand__name">ChapterLink</span>
-</a>
-
-<nav class="cl-nav">
-  <a mat-button
-     routerLink="/"
+<nav class="cl-bottom-nav" [class.cl-bottom-nav--hidden]="hidden">
+  <a routerLink="/"
      [routerLinkActiveOptions]="{ exact: true }"
      routerLinkActive="is-active"
-     class="cl-nav__item">
+     class="cl-bottom-nav__item">
     <mat-icon>home</mat-icon>
-    <span class="cl-nav__label">Home</span>
+    <span class="cl-bottom-nav__label">Home</span>
   </a>
 
-  <a mat-button
-     *ngIf="userId"
+  <a *ngIf="userId"
      [routerLink]="['/profile', userId]"
      routerLinkActive="is-active"
-     class="cl-nav__item">
+     class="cl-bottom-nav__item">
     <mat-icon>person</mat-icon>
-    <span class="cl-nav__label">Profile</span>
+    <span class="cl-bottom-nav__label">Profile</span>
+  </a>
+
+  <a *ngIf="userId"
+     routerLink="/settings"
+     routerLinkActive="is-active"
+     class="cl-bottom-nav__item">
+    <mat-icon>settings</mat-icon>
+    <span class="cl-bottom-nav__label">Settings</span>
+  </a>
+
+  <a *ngIf="isAdmin"
+     routerLink="/user-role-dashboard"
+     routerLinkActive="is-active"
+     class="cl-bottom-nav__item cl-bottom-nav__item--admin">
+    <mat-icon>admin_panel_settings</mat-icon>
+    <span class="cl-bottom-nav__label">Admin</span>
   </a>
 </nav>

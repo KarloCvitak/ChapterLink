@@ -14,10 +14,12 @@
 6. [Services Layer](#6-services-layer)
 7. [Models & Interfaces](#7-models--interfaces)
 8. [Auth System](#8-auth-system)
-9. [Components](#9-components)
-10. [URL Constants](#10-url-constants)
-11. [Design System](#11-design-system)
-12. [Known Limitations & Future Work](#12-known-limitations--future-work)
+9. [Admin Impersonation](#9-admin-impersonation)
+10. [Components](#10-components)
+11. [URL Constants](#11-url-constants)
+12. [Pagination](#12-pagination)
+13. [Design System](#13-design-system)
+14. [Known Limitations & Future Work](#14-known-limitations--future-work)
 
 ---
 
@@ -357,7 +359,72 @@ export const authGuard: CanActivateFn = () => {
 
 ---
 
-## 9. Components
+## 9. Admin Impersonation
+
+Admins can log in as any non-admin user without knowing their password. All subsequent requests are made with the target user's JWT, so the experience is identical to that user's real session.
+
+### Flow
+
+```
+  → POST /api/authenticate/impersonate  { target_user_id }
+  → Backend verifies caller has Admin role (from JWT claim)
+  → Backend issues a new 2-hour JWT for the target user
+      payload: { id, email, roles, impersonatedBy: adminId }
+  → Frontend: TokenService.startImpersonation(token, username)
+      → stashes current admin token under localStorage key "admin_token"
+      → stashes target username under "impersonated_username"
+      → sets the impersonation token as the active "token"
+  → Router navigates to /  (feed, now as the target user)
+  → AppComponent renders the impersonation banner
+
+Admin clicks "Exit" in the banner
+  → TokenService.exitImpersonation()
+      → restores "admin_token" as the active "token"
+      → removes "admin_token" and "impersonated_username"
+  → Router navigates back to /user-role-dashboard
+```
+
+### Backend endpoint
+
+`POST /api/authenticate/impersonate` — protected by `verifyToken`.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `target_user_id` | `number` (body) | ID of the user to impersonate |
+
+Response: `{ status: "OK", token: "...", username: "..." }`
+
+The issued token is a standard JWT but with an extra `impersonatedBy: adminId` claim. It has a **2-hour expiry** (shorter than the normal 24-hour session).
+
+The endpoint returns 403 if the caller is not an Admin, and 404 if the target user does not exist.
+
+### Frontend storage layout during impersonation
+
+| localStorage key | Value |
+|-----------------|-------|
+| `token` | Impersonation JWT (target user) |
+| `admin_token` | Original admin JWT (stashed) |
+| `impersonated_username` | Target user's username (for banner display) |
+
+On `clearTokens()` (logout), all three keys are removed so the admin cannot be stranded in a broken state after session expiry.
+
+### UI
+
+A persistent dark green banner sits above the top bar when `TokenService.isImpersonating()` returns true:
+
+> **⇄ Viewing as username** — all actions are performed as this user &nbsp;&nbsp; [ Exit ]
+
+The **Login As** button appears in the Admin Dashboard action column for every user except the currently logged-in admin. It is styled in sage green to distinguish it from the grant/revoke role buttons.
+
+### Security notes
+
+- The impersonation endpoint checks the `roles` array in the caller's JWT — no extra DB lookup needed.
+- Impersonation tokens are short-lived (2h) and carry the `impersonatedBy` claim, making it possible to audit impersonated actions server-side if a logging middleware is added later.
+- Admins cannot impersonate themselves (button is hidden for `user.user_id === currentUserId`).
+
+---
+
+## 10. Components
 
 ### NavBarComponent
 - Layout shell: fixed left sidebar + main content area with `<router-outlet>`.
@@ -409,7 +476,7 @@ export const authGuard: CanActivateFn = () => {
 
 ---
 
-## 10. URL Constants
+## 11. URL Constants
 
 `src/app/url_constants/urlConstants.ts` is the **single source of truth** for all API endpoints.
 It imports `environment.apiBaseUrl` so endpoints are environment-aware.
@@ -428,7 +495,78 @@ It imports `environment.apiBaseUrl` so endpoints are environment-aware.
 
 ---
 
-## 11. Design System
+## 12. Pagination
+
+### Strategy
+
+All paginated endpoints use **offset pagination** via `?limit=N&offset=N` query parameters. The response always includes a `total` field (the full unfiltered count) alongside the page of results, so the frontend can determine whether more data exists without a separate count request.
+how
+```
+GET /api/reviews/user/42?limit=10&offset=0
+→ { status: "OK", reviews: [...], total: 47 }
+```
+
+The frontend uses a **"Load more"** button pattern (append-on-demand) rather than numbered pages. This avoids the complexity of maintaining a current page number and naturally handles cases where new items are inserted between loads.
+
+### Paginated Endpoints
+
+| Endpoint | Default limit | Max limit | Notes |
+|----------|--------------|-----------|-------|
+| `GET /reviews/user/:userId` | 10 | 50 | Profile → Reviews tab |
+| `GET /followings/:userId` | 20 | 50 | Feed → Following tab |
+| `GET /likes/user/:userId` | 10 | 50 | Profile → Liked tab |
+| `GET /user_book/user/:userId/status/:statusId` | 12 | 100 | Profile → Shelf tabs |
+
+Endpoints **not** paginated (results are naturally bounded):
+- `GET /reviews/trending` — always returns top 10 scored results
+- `GET /reviews/discover` — always returns top 20 scored results
+- `GET /followings/followers/:id` and `GET /followings/following/:id` — small social graphs, returned in full
+- `GET /likes/critic/:id` — used only for the like tooltip; small enough to keep unbounded
+- Search endpoints — hardcoded limits (books: 20, users: 10, lists: 20) are sufficient
+
+### Frontend Pattern
+
+Each paginated list tracks three pieces of state:
+
+```typescript
+items: T[] = [];         // accumulated results
+itemsTotal = 0;          // total count from backend
+itemsOffset = 0;         // how many have been loaded so far
+isLoadingMore = false;   // prevents double-clicks
+
+get hasMore(): boolean { return this.items.length < this.itemsTotal; }
+```
+
+On initial load, `offset=0` and `items` is replaced. On "Load more", results are **appended** to the existing array and `offset` is advanced by the number of items received.
+
+**Polling (FeedComponent):** The background poll that checks for new reviews previously fetched the entire feed just to compare counts. It now requests `limit=1&offset=0` and compares `total` against the last known total — a single-row DB query instead of loading all reviews.
+
+### Service Method Signatures
+
+All four affected service methods accept optional `limit` and `offset` parameters that default to the backend defaults, so existing call sites that don't need pagination require no changes:
+
+```typescript
+// critic.service.ts
+getCriticsByUserId(userId: number, limit = 10, offset = 0): Observable<any>
+
+// following.service.ts
+getReviewsFromFollowedUsers(userId: number | null, limit = 20, offset = 0): Observable<any>
+
+// like.service.ts
+getLikedReviewsByUser(userId: number | null, limit = 10, offset = 0): Observable<any>
+
+// user-book.service.ts
+getBooksByStatus(userId: number | null, statusId: number | null, limit = 12, offset = 0): Observable<any>
+```
+
+### UI
+
+The "Load more" button is rendered from a shared global style (`.load-more` in `styles.css`) and appears below each list only when `hasMore` is true. It is disabled while `isLoadingMore` is true and shows "Loading…" text during the in-flight request.
+
+---
+
+## 13. Design System
+
 
 ### Color Palette
 | Token | Value | Usage |

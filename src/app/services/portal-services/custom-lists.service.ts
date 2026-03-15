@@ -15,9 +15,19 @@ export class CustomListsService {
     return this.http.get<any>(`${this.baseUrl}/user/${userId}`);
   }
 
-  /** GET /api/lists_book/list/:listId */
-  getAllBooksFromTheList(listId: number): Observable<any> {
-    return this.http.get<any>(`${this.listBookUrl}/list/${listId}`);
+  /** GET /api/lists/:id — returns list with nested BookLists + Books */
+  getListById(listId: number): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/${listId}`);
+  }
+
+  /** POST /api/lists */
+  createList(userId: number | null, title: string, description: string): Observable<any> {
+    return this.http.post<any>(this.baseUrl, { user_id: userId, title, description });
+  }
+
+  /** POST /api/lists_book — adds a book (by book_id) to a list */
+  addBookToList(listId: number, bookId: number, description: string): Observable<any> {
+    return this.http.post<any>(this.listBookUrl, { list_id: listId, book_id: bookId, description });
   }
 
   deleteList(listId: number): Observable<any> {

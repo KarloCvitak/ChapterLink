@@ -30,6 +30,28 @@
   gap: 28px;
   padding: 28px;
   align-items: flex-start;
+  position: relative;
+  overflow: hidden;
+}
+
+.book-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--hero-bg, none);
+  background-size: cover;
+  background-position: center;
+  filter: blur(48px) brightness(0.28) saturate(1.4);
+  transform: scale(1.15);
+  z-index: 0;
+  opacity: 0.75;
+}
+
+.book-hero__cover,
+.book-hero__cover-placeholder,
+.book-hero__meta {
+  position: relative;
+  z-index: 1;
 }
 
 .book-hero__cover {
@@ -60,7 +82,8 @@
   font-family: 'Playfair Display', serif;
   font-size: 28px;
   font-weight: 700;
-  color: var(--cl-brown);
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.4);
   margin: 0 0 8px;
   line-height: 1.25;
 }
@@ -68,7 +91,7 @@
 .book-hero__authors {
   font-size: 15px;
   font-weight: 500;
-  color: var(--cl-brown-mid);
+  color: rgba(255,255,255,0.82);
   margin: 0 0 16px;
 }
 
@@ -87,8 +110,8 @@
 }
 
 .book-hero__details div { display: flex; gap: 6px; align-items: baseline; }
-.book-hero__details dt { font-size: 12px; font-weight: 600; color: var(--cl-brown-light); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
-.book-hero__details dd { font-size: 13px; color: var(--cl-brown-mid); margin: 0; }
+.book-hero__details dt { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+.book-hero__details dd { font-size: 13px; color: rgba(255,255,255,0.82); margin: 0; }
 
 /* Status buttons */
 .book-hero__status {
@@ -130,6 +153,44 @@
 .book-status-btn--want:hover, .book-status-btn--want.book-status-btn--active {
   background: var(--cl-amber-dark);
   border-color: var(--cl-amber-dark);
+  color: #fff;
+}
+
+/* Favorite button */
+.book-hero__status-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--cl-cream-dark);
+  align-self: center;
+  margin: 0 4px;
+}
+
+.book-fav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  border: 1.5px solid var(--cl-cream-dark);
+  background: var(--cl-white);
+  color: var(--cl-brown-mid);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.book-fav-btn mat-icon { font-size: 16px; width: 16px; height: 16px; }
+
+.book-fav-btn:hover {
+  border-color: #f59e0b;
+  color: #f59e0b;
+}
+
+.book-fav-btn--active {
+  background: #f59e0b;
+  border-color: #f59e0b;
   color: #fff;
 }
 

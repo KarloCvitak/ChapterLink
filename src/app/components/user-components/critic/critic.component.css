@@ -71,6 +71,40 @@
 
 .rating-bar__count { font-size: 11px; color: var(--cl-brown-light); width: 16px; flex-shrink: 0; }
 
+/* Rating filter */
+.rating-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.rating-filter__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cl-brown-light);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-right: 2px;
+}
+
+.rating-filter__btn {
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  border: 1.5px solid var(--cl-cream-dark);
+  background: var(--cl-white);
+  color: var(--cl-brown-mid);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.rating-filter__btn:hover { border-color: var(--cl-amber); color: var(--cl-amber); }
+.rating-filter__btn--active { background: var(--cl-amber); border-color: var(--cl-amber); color: #fff; }
+
 /* Write review box */
 .write-review { padding: 20px; margin-bottom: 20px; }
 
@@ -289,3 +323,11 @@
 
 .critic-edit__stars { display: flex; gap: 4px; margin: 10px 0 12px; }
 .critic-edit__actions { display: flex; gap: 8px; }
+
+.char-counter {
+  font-size: 0.72rem;
+  color: var(--cl-brown-light);
+  text-align: right;
+  display: block;
+  margin-top: 2px;
+}

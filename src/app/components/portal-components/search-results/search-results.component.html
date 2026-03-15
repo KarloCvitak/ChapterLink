@@ -51,6 +51,7 @@
           <img *ngIf="book.volumeInfo.imageLinks?.thumbnail"
                [src]="book.volumeInfo.imageLinks.thumbnail"
                alt="Cover"
+               imgFade
                class="sr-book-item__cover">
           <div *ngIf="!book.volumeInfo.imageLinks?.thumbnail"
                class="sr-book-item__cover sr-book-item__cover--empty">
@@ -77,7 +78,7 @@
         <li *ngFor="let user of users"
             (click)="onSelectItem(user)"
             class="sr-user-item cl-card">
-          <span class="cl-avatar sr-user-item__avatar">{{ user.username?.slice(0,2)?.toUpperCase() }}</span>
+          <span class="cl-avatar sr-user-item__avatar" [style.background]="getAvatarColor(user.username)">{{ user.username?.slice(0,2)?.toUpperCase() }}</span>
           <div>
             <p class="sr-user-item__name">{{ user.username }}</p>
             <p class="sr-user-item__meta">Reader</p>

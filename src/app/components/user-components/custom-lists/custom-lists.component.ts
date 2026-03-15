@@ -37,13 +37,10 @@ export class CustomListsComponent implements OnInit{
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.listId = params['id'];
-      this.customListsService.getAllBooksFromTheList(this.listId).subscribe(listBooks => {
-
-        console.log("listBooks.list " + listBooks.list);
-        console.log("listBooks.books " + listBooks.books.Book);
-        this.list = listBooks.list;
+      this.customListsService.getListById(this.listId).subscribe(data => {
+        this.list = data.list;
         this.userId = this.list.user_id;
-        this.books = listBooks.books;
+        this.books = data.list.BookLists ?? [];
         this.getUserProfile();
       });
     });

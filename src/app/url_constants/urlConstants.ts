@@ -6,6 +6,7 @@ export const AUTH_ENDPOINTS = {
   LOGIN: `${API_BASE_URL}/authenticate/login`,
   REGISTER: `${API_BASE_URL}/authenticate/register`,
   CHECK_USERNAME_EMAIL: `${API_BASE_URL}/authenticate/check-username-email`,
+  IMPERSONATE: `${API_BASE_URL}/authenticate/impersonate`,
 };
 
 export const BOOK_ENDPOINTS = {
@@ -17,6 +18,8 @@ export const COMMENTS_ENDPOINTS = {
   COMMENT: `${API_BASE_URL}/comments/`,
   /** Returns comments for a given critic_id: GET /api/comments/critics/:id */
   COMMENT_FOR_REVIEW: `${API_BASE_URL}/comments/critics/`,
+  /** Vote on a comment: POST/DELETE /api/comments/:id/vote */
+  VOTE: (commentId: number) => `${API_BASE_URL}/comments/${commentId}/vote`,
 };
 
 export const FOLLOWING_ENDPOINTS = {
@@ -29,12 +32,15 @@ export const FOLLOWING_ENDPOINTS = {
 
 export const REVIEW_ENDPOINTS = {
   BASE: `${API_BASE_URL}/reviews`,
+  TRENDING: `${API_BASE_URL}/reviews/trending`,
+  DISCOVER: `${API_BASE_URL}/reviews/discover`,
 };
 
 export const USER_ENDPOINTS = {
   BASE: `${API_BASE_URL}/users`,
   ROLES: `${API_BASE_URL}/user_roles`,
   SEARCH: `${API_BASE_URL}/search/users`,
+  GOAL: (userId: number) => `${API_BASE_URL}/users/${userId}/goal`,
 };
 
 export const LIST_ENDPOINTS = {
@@ -47,6 +53,7 @@ export const LIST_BOOK_ENDPOINTS = {
 
 export const USER_BOOK_ENDPOINTS = {
   BASE: `${API_BASE_URL}/user_book`,
+  FAVORITE: `${API_BASE_URL}/user_book/favorite`,
 };
 
 export const LIKE_ENDPOINTS = {

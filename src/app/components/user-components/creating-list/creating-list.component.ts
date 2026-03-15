@@ -1,136 +1,150 @@
-import {Component, OnInit} from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { SearchService } from '../../../services/portal-services/search.service';
-import { Subject } from 'rxjs';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
+import { Subject, forkJoin } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
+import { SearchService } from '../../../services/portal-services/search.service';
 import { BookService } from '../../../services/portal-services/book.service';
-import {AuthService} from "../../../services/auth-services/auth.service";
-import {UserService} from "../../../services/user-services/user.service";
+import { CustomListsService } from '../../../services/portal-services/custom-lists.service';
+import { UserService } from '../../../services/user-services/user.service';
+import { ToastService } from '../../../services/toast.service';
+
+interface BookEntry {
+  book_id: number;
+  title: string;
+  cover_image: string;
+  description: string;
+  showDescriptionInput: boolean;
+}
 
 @Component({
   selector: 'app-creating-list',
   templateUrl: './creating-list.component.html',
   styleUrls: ['./creating-list.component.css']
 })
-export class CreatingListComponent implements OnInit{
+export class CreatingListComponent implements OnInit, OnDestroy {
 
-  list = {
-    title: '',
-    description: '',
-    books: [] as { book_id: number; title: string; description: string; showDescriptionInput: boolean }[]
-  };
+  list = { title: '', description: '', books: [] as BookEntry[] };
 
-  book: any;
   userId: number | null = null;
-  query: string = '';
-  books: any[] = [];
-  dropdownVisible: boolean = false;
-  private destroy$: Subject<void> = new Subject<void>();
-  private searchTerms$: Subject<string> = new Subject<string>();
+  query = '';
+  searchResults: any[] = [];
+  dropdownVisible = false;
+  isSubmitting = false;
+
+  private destroy$ = new Subject<void>();
+  private searchTerms$ = new Subject<string>();
 
   constructor(
-    private http: HttpClient,
     private searchService: SearchService,
-    private router: Router,
-    private route: ActivatedRoute,
+    public router: Router,
     private bookService: BookService,
-    private authService: AuthService,
-    private userService: UserService
+    private customListsService: CustomListsService,
+    private userService: UserService,
+    private toastService: ToastService,
   ) {
     this.searchTerms$.pipe(
       debounceTime(300),
       takeUntil(this.destroy$)
-    ).subscribe((query: string) => {
-      this.performSearch(query);
-    });
+    ).subscribe(query => this.performSearch(query));
   }
 
   ngOnInit() {
     this.userId = this.userService.getCurrentUserId();
   }
 
-
-  performSearch(query: string) {
-    this.route.queryParams.subscribe(params => {
-      query = params['q'] || query;
-      this.searchService.searchBooks(query).subscribe(books => {
-        if (books && Array.isArray(books.items)) {
-          this.books = books.items;
-          this.dropdownVisible = true;
-        } else {
-          this.dropdownVisible = false;
-        }
-      }, error => {
-        this.dropdownVisible = false;
-      });
-    });
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   onSearch() {
-    if (this.query.length > 3) {
+    if (this.query.length > 2) {
       this.searchTerms$.next(this.query);
     } else {
       this.dropdownVisible = false;
     }
   }
 
-  onSelectItem(item: any) {
-    this.bookService.addBook(item).subscribe(response => {
-      this.bookService.getBookByGoogleId(item.id).subscribe(bookDetail => {
-        console.log('Full response:', bookDetail);
-        this.book = bookDetail;
-        this.addBook(this.book);
-      });
+  performSearch(query: string) {
+    this.searchService.searchBooks(query).subscribe({
+      next: (books) => {
+        if (books && Array.isArray(books.items)) {
+          this.searchResults = books.items;
+          this.dropdownVisible = true;
+        } else {
+          this.dropdownVisible = false;
+        }
+      },
+      error: () => { this.dropdownVisible = false; }
     });
-    this.dropdownVisible = false;
   }
 
+  onSelectItem(item: any) {
+    this.dropdownVisible = false;
+    this.query = '';
+    this.bookService.addBook(item).subscribe(() => {
+      this.bookService.getBookByGoogleId(item.id).subscribe(bookDetail => {
+        this.addBook(bookDetail);
+      });
+    });
+  }
 
-
-  addBook(book: any) {
-    const bookEntry = {
-      book_id: book.book.book_id,
-      title: book.book.title,
+  addBook(bookDetail: any) {
+    const b = bookDetail.book;
+    if (this.list.books.some(entry => entry.book_id === b.book_id)) {
+      this.toastService.show('Book already in list', 'info');
+      return;
+    }
+    this.list.books.push({
+      book_id: b.book_id,
+      title: b.title,
+      cover_image: b.cover_image ?? '',
       description: '',
-      showDescriptionInput: false // Add this to manage description input visibility
-    };
-    console.log('Books in list:', this.list.books);
-
-    this.list.books.push(bookEntry);
+      showDescriptionInput: false,
+    });
   }
 
   toggleDescriptionInput(index: number) {
     this.list.books[index].showDescriptionInput = !this.list.books[index].showDescriptionInput;
   }
 
-  onSubmit() {
-    console.log(this.userId);
-    this.http.post('http://localhost:3000/api/lists', {
-      title: this.list.title,
-      user_id: this.userId,
-      description: this.list.description
-    }).subscribe((response: any) => {
-      const listId = response.list.list_id;
-      console.log(listId);
-      const bookListEntries = this.list.books.map(book => ({
-        list_id: listId,
-        book_id: book.book_id,
-        description: book.description
-      }));
-
-      this.http.post('http://localhost:3000/api/lists_book', bookListEntries).subscribe(() => {
-        this.router.navigate(['/profile', this.userId]);
-
-      }, error => {
-        console.error(error);
-      });
-    }, error => {
-      console.error(error);
-    });
-  }
-
   removeBook(index: number) {
     this.list.books.splice(index, 1);
+  }
+
+  onSubmit() {
+    if (!this.list.title.trim()) {
+      this.toastService.show('Please enter a list title', 'error');
+      return;
+    }
+    this.isSubmitting = true;
+    this.customListsService.createList(this.userId, this.list.title, this.list.description).subscribe({
+      next: (response: any) => {
+        const listId = response.list.list_id;
+        if (this.list.books.length === 0) {
+          this.toastService.show('List created!', 'success');
+          this.router.navigate(['/profile', this.userId]);
+          return;
+        }
+        const requests = this.list.books.map(book =>
+          this.customListsService.addBookToList(listId, book.book_id, book.description)
+        );
+        forkJoin(requests).subscribe({
+          next: () => {
+            this.toastService.show('List created!', 'success');
+            this.router.navigate(['/profile', this.userId]);
+          },
+          error: () => {
+            this.isSubmitting = false;
+            this.toastService.show('List created but some books could not be added', 'info');
+            this.router.navigate(['/profile', this.userId]);
+          }
+        });
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.toastService.show('Failed to create list', 'error');
+      }
+    });
   }
 }

@@ -1,61 +1,51 @@
 <div class="profile-page">
 
-  <!-- ── Profile header ─────────────────────────────────── -->
-  <div class="profile-header">
+  <!-- ── Profile card ────────────────────────────────────── -->
+  <div class="profile-card cl-card">
     <app-user-profile-info></app-user-profile-info>
 
-    <div class="profile-header__side">
-
-      <!-- Followers / Following collapsible -->
-      <div class="conn-panel">
-        <div class="conn-toggles">
-          <button class="conn-toggle"
-                  (click)="showFollowers = !showFollowers; showFollowing = false">
-            <span class="conn-toggle__num">{{ followers.length }}</span>
-            <span class="conn-toggle__label">Followers</span>
-            <mat-icon>{{ showFollowers ? 'expand_less' : 'expand_more' }}</mat-icon>
-          </button>
-          <button class="conn-toggle"
-                  (click)="showFollowing = !showFollowing; showFollowers = false">
-            <span class="conn-toggle__num">{{ following.length }}</span>
-            <span class="conn-toggle__label">Following</span>
-            <mat-icon>{{ showFollowing ? 'expand_less' : 'expand_more' }}</mat-icon>
-          </button>
-        </div>
-
-        <ul *ngIf="showFollowers" class="conn-list">
-          <li *ngFor="let u of followers">
-            <a [routerLink]="['/profile', u.user_id]" class="conn-item"
-               (click)="showFollowers = false">
-              <span class="cl-avatar conn-item__avatar">{{ getUserInitials(u.username) }}</span>
-              <span class="conn-item__name">{{ u.username }}</span>
-            </a>
-          </li>
-          <li *ngIf="followers.length === 0" class="conn-empty">No followers yet</li>
-        </ul>
-
-        <ul *ngIf="showFollowing" class="conn-list">
-          <li *ngFor="let u of following">
-            <a [routerLink]="['/profile', u.user_id]" class="conn-item"
-               (click)="showFollowing = false">
-              <span class="cl-avatar conn-item__avatar">{{ getUserInitials(u.username) }}</span>
-              <span class="conn-item__name">{{ u.username }}</span>
-            </a>
-          </li>
-          <li *ngIf="following.length === 0" class="conn-empty">Not following anyone yet</li>
-        </ul>
+    <!-- Followers / Following collapsible -->
+    <div class="conn-panel">
+      <div class="conn-toggles">
+        <button class="conn-toggle"
+                (click)="showFollowers = !showFollowers; showFollowing = false">
+          <span class="conn-toggle__num">{{ followers.length }}</span>
+          <span class="conn-toggle__label">Followers</span>
+          <mat-icon>{{ showFollowers ? 'expand_less' : 'expand_more' }}</mat-icon>
+        </button>
+        <button class="conn-toggle"
+                (click)="showFollowing = !showFollowing; showFollowers = false">
+          <span class="conn-toggle__num">{{ following.length }}</span>
+          <span class="conn-toggle__label">Following</span>
+          <mat-icon>{{ showFollowing ? 'expand_less' : 'expand_more' }}</mat-icon>
+        </button>
       </div>
 
-      <div *ngIf="isAdmin">
-        <a routerLink="/user-role-dashboard" class="cl-btn-secondary profile-header__admin-btn">
-          <mat-icon>admin_panel_settings</mat-icon> Admin Dashboard
-        </a>
-      </div>
+      <ul *ngIf="showFollowers" class="conn-list">
+        <li *ngFor="let u of followers">
+          <a [routerLink]="['/profile', u.user_id]" class="conn-item"
+             (click)="showFollowers = false">
+            <span class="cl-avatar conn-item__avatar" [style.background]="getAvatarColor(u.username)">{{ getUserInitials(u.username) }}</span>
+            <span class="conn-item__name">{{ u.username }}</span>
+          </a>
+        </li>
+        <li *ngIf="followers.length === 0" class="conn-empty">No followers yet</li>
+      </ul>
 
+      <ul *ngIf="showFollowing" class="conn-list">
+        <li *ngFor="let u of following">
+          <a [routerLink]="['/profile', u.user_id]" class="conn-item"
+             (click)="showFollowing = false">
+            <span class="cl-avatar conn-item__avatar" [style.background]="getAvatarColor(u.username)">{{ getUserInitials(u.username) }}</span>
+            <span class="conn-item__name">{{ u.username }}</span>
+          </a>
+        </li>
+        <li *ngIf="following.length === 0" class="conn-empty">Not following anyone yet</li>
+      </ul>
     </div>
   </div>
 
-  <!-- ── Profile banner: currently reading + cover mosaic ─── -->
+  <!-- ── Profile banner: currently reading + favorites mosaic ── -->
   <div *ngIf="currentlyReading || mosaicCovers.length > 0" class="profile-banner">
 
     <!-- Currently Reading card -->
@@ -64,6 +54,7 @@
        class="now-reading">
       <img *ngIf="currentlyReading.Book.cover_image"
            [src]="currentlyReading.Book.cover_image"
+           imgFade
            class="now-reading__cover" alt="">
       <div *ngIf="!currentlyReading.Book.cover_image" class="now-reading__cover now-reading__cover--empty">
         <mat-icon>menu_book</mat-icon>
@@ -77,17 +68,21 @@
       </div>
     </a>
 
-    <!-- Clickable cover mosaic -->
+    <!-- Favorites mosaic -->
     <div *ngIf="mosaicCovers.length > 0" class="cover-mosaic">
       <a *ngFor="let cover of mosaicCovers; let i = index"
          [routerLink]="['/book', cover.id]"
          class="cover-mosaic__link">
         <img [src]="cover.src"
              [style.transform]="getMosaicTransform(i)"
+             imgFade
              class="cover-mosaic__img"
              alt="">
       </a>
       <div class="cover-mosaic__fade"></div>
+      <span class="cover-mosaic__label">
+        <mat-icon>star</mat-icon> Favorites
+      </span>
     </div>
 
   </div>
@@ -95,7 +90,7 @@
   <!-- ── Stats row ──────────────────────────────────────────── -->
   <div class="stats-row">
     <div class="stat-card">
-      <span class="stat-card__value">{{ reviews.length }}</span>
+      <span class="stat-card__value">{{ reviewsTotal }}</span>
       <span class="stat-card__label">Reviews</span>
     </div>
     <div class="stat-card">
@@ -112,9 +107,101 @@
     </div>
   </div>
 
-  <!-- ── Reading shelf ──────────────────────────────────── -->
-  <section class="profile-section cl-card">
-    <h2 class="profile-section__title">{{ user?.username }}'s Shelf</h2>
+  <!-- ── Reading goal ────────────────────────────────────────── -->
+  <div *ngIf="userId === currentUserId || readingGoal > 0" class="reading-goal cl-card" inView>
+    <div class="reading-goal__header">
+      <div>
+        <span class="reading-goal__title">
+          <mat-icon>flag</mat-icon>
+          {{ currentYear }} Reading Goal
+        </span>
+        <p class="reading-goal__sub">
+          <strong>{{ readCount }}</strong> of <strong>{{ readingGoal || '—' }}</strong> books
+          <span *ngIf="readingGoal > 0"> · {{ goalProgress }}%</span>
+        </p>
+      </div>
+      <button *ngIf="userId === currentUserId" (click)="editingGoal = !editingGoal" class="icon-btn icon-btn--edit">
+        <mat-icon>edit</mat-icon>
+      </button>
+    </div>
+
+    <div *ngIf="readingGoal > 0" class="reading-goal__bar">
+      <div class="reading-goal__fill" [style.width.%]="goalProgress"></div>
+    </div>
+
+    <div *ngIf="editingGoal && userId === currentUserId" class="reading-goal__edit">
+      <input type="number" [(ngModel)]="goalInputValue" min="1" max="1000" class="reading-goal__input" placeholder="Set goal...">
+      <button (click)="saveReadingGoal()" class="cl-btn-primary reading-goal__save">Save</button>
+      <button (click)="editingGoal = false" class="cl-btn-secondary">Cancel</button>
+    </div>
+
+    <p *ngIf="!readingGoal && userId === currentUserId && !editingGoal" class="reading-goal__cta">
+      <button (click)="editingGoal = true" class="reading-goal__set-btn">Set a reading goal for {{ currentYear }}</button>
+    </p>
+  </div>
+
+  <!-- ── Activity heatmap ────────────────────────────────────── -->
+  <div *ngIf="heatmapCells.length > 0" class="activity-heatmap cl-card" inView>
+    <h3 class="heatmap__title">
+      <mat-icon>local_fire_department</mat-icon>
+      Reading Activity
+    </h3>
+    <div class="heatmap__grid">
+      <div *ngFor="let cell of heatmapCells"
+           class="heatmap__cell"
+           [class.heatmap__cell--l1]="cell.level === 1"
+           [class.heatmap__cell--l2]="cell.level === 2"
+           [class.heatmap__cell--l3]="cell.level === 3"
+           [class.heatmap__cell--future]="cell.level === -1"
+           [title]="cell.count > 0 ? cell.count + ' review(s) on ' + cell.date : cell.date">
+      </div>
+    </div>
+    <div class="heatmap__legend">
+      <span class="heatmap__legend-label">Less</span>
+      <div class="heatmap__cell heatmap__cell--demo"></div>
+      <div class="heatmap__cell heatmap__cell--demo heatmap__cell--l1"></div>
+      <div class="heatmap__cell heatmap__cell--demo heatmap__cell--l2"></div>
+      <div class="heatmap__cell heatmap__cell--demo heatmap__cell--l3"></div>
+      <span class="heatmap__legend-label">More</span>
+    </div>
+  </div>
+
+  <!-- ── Profile tabs nav ──────────────────────────────── -->
+  <div class="profile-tabs" inView>
+    <button (click)="setTab('shelf')" [class.profile-tabs__tab--active]="activeTab === 'shelf'" class="profile-tabs__tab">
+      <mat-icon>menu_book</mat-icon> Shelf
+    </button>
+    <button (click)="setTab('reviews')" [class.profile-tabs__tab--active]="activeTab === 'reviews'" class="profile-tabs__tab">
+      <mat-icon>rate_review</mat-icon> Reviews
+      <span *ngIf="reviewsTotal > 0" class="profile-tabs__count">{{ reviewsTotal }}</span>
+    </button>
+    <button (click)="setTab('liked')" [class.profile-tabs__tab--active]="activeTab === 'liked'" class="profile-tabs__tab">
+      <mat-icon>favorite</mat-icon> Liked
+      <span *ngIf="likedTotal > 0" class="profile-tabs__count">{{ likedTotal }}</span>
+    </button>
+    <button (click)="setTab('lists')" [class.profile-tabs__tab--active]="activeTab === 'lists'" class="profile-tabs__tab">
+      <mat-icon>format_list_bulleted</mat-icon> Lists
+      <span *ngIf="lists.length > 0" class="profile-tabs__count">{{ lists.length }}</span>
+    </button>
+  </div>
+
+  <!-- ── Shelf tab ───────────────────────────────────────── -->
+  <section *ngIf="activeTab === 'shelf'" class="profile-section cl-card">
+    <div class="shelf-header">
+      <h2 class="profile-section__title" style="margin:0">{{ user?.username }}'s Shelf</h2>
+      <div class="shelf-view-toggle">
+        <button (click)="shelfView = 'list'"
+                [class.shelf-view-toggle__btn--active]="shelfView === 'list'"
+                class="shelf-view-toggle__btn" title="List view">
+          <mat-icon>view_list</mat-icon>
+        </button>
+        <button (click)="shelfView = 'spine'"
+                [class.shelf-view-toggle__btn--active]="shelfView === 'spine'"
+                class="shelf-view-toggle__btn" title="Spine view">
+          <mat-icon>view_module</mat-icon>
+        </button>
+      </div>
+    </div>
 
     <!-- Status tabs -->
     <div class="shelf-tabs">
@@ -127,13 +214,30 @@
       <button (click)="filterBooks(3)" [class.shelf-tabs__tab--active]="isActive(3)" class="shelf-tabs__tab">
         <mat-icon>bookmark_border</mat-icon> Want to Read
       </button>
+      <button (click)="filterBooks(4)" [class.shelf-tabs__tab--active]="isActive(4)" class="shelf-tabs__tab shelf-tabs__tab--fav">
+        <mat-icon>star</mat-icon> Favorites
+      </button>
     </div>
 
     <p *ngIf="books.length === 0" class="profile-empty">No books in this category yet.</p>
 
-    <ul *ngIf="books.length > 0" class="shelf-list">
+    <!-- Spine view -->
+    <div *ngIf="books.length > 0 && shelfView === 'spine'" class="spine-shelf">
+      <div *ngFor="let book of books"
+           (click)="onSelectBook(book)"
+           class="spine-book"
+           [title]="book.Book.title">
+        <img *ngIf="book.Book.cover_image" [src]="book.Book.cover_image" imgFade alt="" class="spine-book__cover">
+        <div *ngIf="!book.Book.cover_image" class="spine-book__cover spine-book__cover--empty">
+          <span>{{ book.Book.title.slice(0,2) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- List view -->
+    <ul *ngIf="books.length > 0 && shelfView === 'list'" class="shelf-list">
       <li *ngFor="let book of books" (click)="onSelectBook(book)" class="shelf-item">
-        <img *ngIf="book.Book.cover_image" [src]="book.Book.cover_image" alt="Cover" class="shelf-item__cover">
+        <img *ngIf="book.Book.cover_image" [src]="book.Book.cover_image" imgFade alt="Cover" class="shelf-item__cover">
         <div *ngIf="!book.Book.cover_image" class="shelf-item__cover shelf-item__cover--empty">
           <mat-icon>menu_book</mat-icon>
         </div>
@@ -143,44 +247,15 @@
         </div>
       </li>
     </ul>
-  </section>
-
-  <!-- ── Custom lists ───────────────────────────────────── -->
-  <section class="profile-section cl-card">
-    <div class="profile-section__header">
-      <h2 class="profile-section__title">{{ user?.username }}'s Lists</h2>
-      <button *ngIf="userId === currentUserId" (click)="navigateToCreateList()" class="cl-btn-primary profile-section__action">
-        <mat-icon>add</mat-icon> New List
+    <div *ngIf="hasMoreBooks" class="load-more">
+      <button (click)="loadMoreBooks()" [disabled]="isLoadingMoreBooks" class="cl-btn-secondary">
+        {{ isLoadingMoreBooks ? 'Loading…' : 'Load more' }}
       </button>
     </div>
-
-    <p *ngIf="lists.length === 0" class="profile-empty">No custom lists yet.</p>
-
-    <ul *ngIf="lists.length > 0" class="lists-grid">
-      <li *ngFor="let list of lists" class="list-card">
-        <div class="list-card__body" (click)="viewListDetails(list.list_id)">
-          <mat-icon class="list-card__icon">format_list_bulleted</mat-icon>
-          <div>
-            <p class="list-card__title">{{ list.title }}</p>
-            <p class="list-card__desc">{{ list.description }}</p>
-          </div>
-        </div>
-        <div class="list-card__actions">
-          <button (click)="viewListDetails(list.list_id)" class="icon-btn icon-btn--view">
-            <mat-icon>arrow_forward</mat-icon>
-          </button>
-          <button *ngIf="list.user_id === currentUserId || isAdmin"
-                  (click)="deleteList(list.list_id)"
-                  class="icon-btn icon-btn--delete">
-            <mat-icon>delete_outline</mat-icon>
-          </button>
-        </div>
-      </li>
-    </ul>
   </section>
 
-  <!-- ── Reviews ────────────────────────────────────────── -->
-  <section class="profile-section cl-card">
+  <!-- ── Reviews tab ────────────────────────────────────── -->
+  <section *ngIf="activeTab === 'reviews'" class="profile-section cl-card">
     <h2 class="profile-section__title">{{ user?.username }}'s Reviews</h2>
 
     <p *ngIf="reviews.length === 0" class="profile-empty">No reviews written yet.</p>
@@ -191,6 +266,7 @@
         <!-- Edit mode -->
         <div *ngIf="editingReview && editingReview.critic_id === review.critic_id" class="review-edit">
           <textarea [(ngModel)]="editingReview.review_text" class="review-edit__ta" rows="3"></textarea>
+          <span class="char-counter">{{ editingReview.review_text?.length || 0 }} / 1000</span>
           <div class="review-edit__stars">
             <ng-container *ngFor="let star of [1,2,3,4,5]; let i = index">
               <svg (click)="editingReview.rating = i + 1"
@@ -211,7 +287,7 @@
         <ng-container *ngIf="!editingReview || editingReview.critic_id !== review.critic_id">
           <div class="review-row__body">
             <!-- Cover -->
-            <img *ngIf="review.Book.cover_image" [src]="review.Book.cover_image" alt="" class="review-row__cover">
+            <img *ngIf="review.Book.cover_image" [src]="review.Book.cover_image" imgFade alt="" class="review-row__cover">
             <div *ngIf="!review.Book.cover_image" class="review-row__cover review-row__cover--empty">
               <mat-icon>menu_book</mat-icon>
             </div>
@@ -264,6 +340,110 @@
           </div>
         </ng-container>
 
+      </li>
+    </ul>
+    <div *ngIf="hasMoreReviews" class="load-more">
+      <button (click)="loadMoreReviews()" [disabled]="isLoadingMoreReviews" class="cl-btn-secondary">
+        {{ isLoadingMoreReviews ? 'Loading…' : 'Load more' }}
+      </button>
+    </div>
+  </section>
+
+  <!-- ── Liked tab ───────────────────────────────────────── -->
+  <section *ngIf="activeTab === 'liked'" class="profile-section cl-card">
+    <h2 class="profile-section__title">Liked Reviews</h2>
+
+    <p *ngIf="likedReviews.length === 0" class="profile-empty">No liked reviews yet.</p>
+
+    <ul *ngIf="likedReviews.length > 0" class="reviews-list">
+      <li *ngFor="let review of likedReviews" class="review-row">
+        <div class="review-row__body">
+          <!-- Cover -->
+          <img *ngIf="review.Book.cover_image" [src]="review.Book.cover_image" imgFade alt="" class="review-row__cover">
+          <div *ngIf="!review.Book.cover_image" class="review-row__cover review-row__cover--empty">
+            <mat-icon>menu_book</mat-icon>
+          </div>
+
+          <!-- Content -->
+          <div class="review-row__content">
+            <a [routerLink]="['/book', review.Book.google_books_id]" class="review-row__book">{{ review.Book.title }}</a>
+
+            <div class="review-row__stars">
+              <ng-container *ngFor="let star of getStarsArray(review.rating); let i = index">
+                <svg [class.active]="i < review.rating" class="rstar" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.15 3.535h3.717c.969 0 1.371 1.24.588 1.81l-3.005 2.18 1.15 3.536c.3.921-.755 1.688-1.539 1.105L10 13.011l-3.004 2.182c-.783.584-1.838-.184-1.539-1.105l1.15-3.536-3.004-2.18c-.783-.57-.38-1.81.588-1.81h3.717l1.15-3.535z"/>
+                </svg>
+              </ng-container>
+            </div>
+
+            <p class="review-row__text">{{ review.review_text }}</p>
+
+            <div class="review-row__footer">
+              <!-- Likes -->
+              <button (click)="toggleLike(review.critic_id)"
+                      [class.liked]="likedLikeState[review.critic_id]?.hasLiked"
+                      class="like-btn">
+                <mat-icon>{{ likedLikeState[review.critic_id]?.hasLiked ? 'favorite' : 'favorite_border' }}</mat-icon>
+                <span>{{ likedLikeState[review.critic_id]?.count || 0 }}</span>
+              </button>
+
+              <!-- Hover like list -->
+              <span class="like-hover" (mouseenter)="toggleHover(review.critic_id, true)"
+                    (mouseleave)="toggleHover(review.critic_id, false)">
+                <span class="like-hover__label" *ngIf="(likedLikeState[review.critic_id]?.count || 0) > 0">
+                  {{ likedLikeState[review.critic_id]?.count }} like(s)
+                </span>
+                <div *ngIf="hoverState[review.critic_id]" class="like-tooltip">
+                  <p class="like-tooltip__label">Liked by</p>
+                  <p *ngFor="let u of likedLikeState[review.critic_id]?.users" class="like-tooltip__user">{{ u.username }}</p>
+                </div>
+              </span>
+
+              <button (click)="viewReviewDetails(review.critic_id)" class="review-row__view-btn">
+                View <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </li>
+    </ul>
+    <div *ngIf="hasMoreLiked" class="load-more">
+      <button (click)="loadMoreLiked()" [disabled]="isLoadingMoreLiked" class="cl-btn-secondary">
+        {{ isLoadingMoreLiked ? 'Loading…' : 'Load more' }}
+      </button>
+    </div>
+  </section>
+
+  <!-- ── Lists tab ───────────────────────────────────────── -->
+  <section *ngIf="activeTab === 'lists'" class="profile-section cl-card">
+    <div class="profile-section__header">
+      <h2 class="profile-section__title">{{ user?.username }}'s Lists</h2>
+      <button *ngIf="userId === currentUserId" (click)="navigateToCreateList()" class="cl-btn-primary profile-section__action">
+        <mat-icon>add</mat-icon> New List
+      </button>
+    </div>
+
+    <p *ngIf="lists.length === 0" class="profile-empty">No custom lists yet.</p>
+
+    <ul *ngIf="lists.length > 0" class="lists-grid">
+      <li *ngFor="let list of lists" class="list-card">
+        <div class="list-card__body" (click)="viewListDetails(list.list_id)">
+          <mat-icon class="list-card__icon">format_list_bulleted</mat-icon>
+          <div>
+            <p class="list-card__title">{{ list.title }}</p>
+            <p class="list-card__desc">{{ list.description }}</p>
+          </div>
+        </div>
+        <div class="list-card__actions">
+          <button (click)="viewListDetails(list.list_id)" class="icon-btn icon-btn--view">
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+          <button *ngIf="list.user_id === currentUserId || isAdmin"
+                  (click)="deleteList(list.list_id)"
+                  class="icon-btn icon-btn--delete">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </div>
       </li>
     </ul>
   </section>

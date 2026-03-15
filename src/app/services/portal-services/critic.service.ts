@@ -14,8 +14,10 @@ export class CriticService {
     return this.http.get<any>(`${this.baseUrl}/book/${bookId}`);
   }
 
-  getCriticsByUserId(userId: number): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}/user/${userId}`);
+  getCriticsByUserId(userId: number, limit = 10, offset = 0): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/user/${userId}`, {
+      params: { limit: String(limit), offset: String(offset) },
+    });
   }
 
   getCriticsForBookByGoogleID(googleBookId: string): Observable<any> {
@@ -36,5 +38,13 @@ export class CriticService {
 
   deleteCritic(criticId: number): Observable<any> {
     return this.http.delete<any>(`${this.baseUrl}/${criticId}`);
+  }
+
+  getTrendingReviews(): Observable<any> {
+    return this.http.get<any>(REVIEW_ENDPOINTS.TRENDING);
+  }
+
+  getDiscoverReviews(userId: number): Observable<any> {
+    return this.http.get<any>(`${REVIEW_ENDPOINTS.DISCOVER}?userId=${userId}`);
   }
 }

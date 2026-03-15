@@ -1,18 +1,35 @@
 <ng-container *ngIf="showNav; else noNav">
   <div class="cl-shell">
+    <div *ngIf="isImpersonating" class="impersonation-banner">
+      <mat-icon>switch_account</mat-icon>
+      Viewing as <strong>{{ impersonatedUsername }}</strong> — all actions are performed as this user
+      <button (click)="exitImpersonation()" class="impersonation-banner__exit">
+        <mat-icon>logout</mat-icon> Exit
+      </button>
+    </div>
+    <div class="nav-progress" [class.nav-progress--active]="loadingBar">
+      <div class="nav-progress__bar" [style.width.%]="loadingProgress"></div>
+    </div>
+
     <header class="cl-topbar">
-      <app-nav-bar></app-nav-bar>
       <app-search-bar class="cl-topbar__search"></app-search-bar>
-      <button mat-icon-button class="cl-topbar__action" (click)="toggleDark()">
-        <mat-icon>{{ isDark ? 'light_mode' : 'dark_mode' }}</mat-icon>
-      </button>
-      <button mat-icon-button class="cl-topbar__logout" (click)="logout()">
-        <mat-icon>logout</mat-icon>
-      </button>
+
+      <div class="cl-topbar__actions">
+        <button mat-icon-button class="cl-topbar__action" (click)="toggleDark()"
+                [title]="themeIcon === 'dark_mode' ? 'Switch to dark' : themeIcon === 'nights_stay' ? 'Switch to black' : 'Switch to light'">
+          <mat-icon>{{ themeIcon }}</mat-icon>
+        </button>
+        <button mat-icon-button class="cl-topbar__logout" (click)="logout()" title="Sign out">
+          <mat-icon>logout</mat-icon>
+        </button>
+      </div>
     </header>
+
     <main class="cl-page" [@routeAnim]="outlet.isActivated ? outlet.activatedRoute : ''">
       <router-outlet #outlet="outlet"></router-outlet>
     </main>
+
+    <app-nav-bar></app-nav-bar>
   </div>
 </ng-container>
 

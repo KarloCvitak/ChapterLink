@@ -29,4 +29,10 @@ export class LikeService {
   unlikeReview(criticId: string | number, userId: number): Observable<any> {
     return this.http.delete<any>(`${this.baseUrl}/${criticId}/${userId}`);
   }
+
+  getLikedReviewsByUser(userId: number | null, limit = 10, offset = 0): Observable<any> {
+    return this.http.get(`${this.baseUrl}/user/${userId}`, {
+      params: { limit: String(limit), offset: String(offset) },
+    });
+  }
 }

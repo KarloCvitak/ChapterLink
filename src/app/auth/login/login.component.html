@@ -5,11 +5,24 @@
     <div class="auth-page__brand-inner">
       <mat-icon class="auth-page__brand-icon">auto_stories</mat-icon>
       <h1 class="auth-page__brand-name">ChapterLink</h1>
-      <p class="auth-page__brand-tagline">
-        Discover books. Share thoughts.<br>Connect with readers.
-      </p>
-      <div class="auth-page__brand-dots">
-        <span></span><span></span><span></span>
+
+      <div class="auth-carousel">
+        <div *ngFor="let f of features; let i = index"
+             class="auth-carousel__slide"
+             [class.auth-carousel__slide--active]="i === activeSlide">
+          <div class="auth-carousel__icon-wrap">
+            <mat-icon>{{ f.icon }}</mat-icon>
+          </div>
+          <p class="auth-carousel__title">{{ f.title }}</p>
+          <p class="auth-carousel__desc">{{ f.desc }}</p>
+        </div>
+      </div>
+
+      <div class="auth-carousel__dots">
+        <button *ngFor="let f of features; let i = index"
+                (click)="activeSlide = i"
+                [class.active]="i === activeSlide"
+                class="auth-carousel__dot"></button>
       </div>
     </div>
   </div>
@@ -41,6 +54,9 @@
           <input matInput type="password" formControlName="password" placeholder="••••••••">
           <mat-error *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.errors?.['required']">
             Password is required
+          </mat-error>
+          <mat-error *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.errors?.['minlength']">
+            Password must be at least 8 characters
           </mat-error>
         </mat-form-field>
 

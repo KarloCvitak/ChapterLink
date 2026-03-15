@@ -85,6 +85,10 @@ export interface Comment {
   user_id: number;
   comment_text: string;
   created_at: string;
+  parent_comment_id?: number | null;
+  upvote_count?: number;
+  hasVoted?: boolean;
+  replies?: Comment[];
   User: Pick<AppUser, 'username'>;
 }
 

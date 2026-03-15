@@ -1,75 +1,109 @@
-<div class="flex justify-center items-center min-h-screen bg-gray-100">
-  <div class="max-w-4xl w-full p-6 bg-white rounded-lg shadow-lg">
-    <h1 class="text-3xl font-bold mb-6 text-center">Create a List</h1>
-    <form (ngSubmit)="onSubmit()">
-      <div class="mb-4">
-        <label for="title" class="block text-lg font-medium text-gray-700">Title</label>
-        <input id="title" [(ngModel)]="list.title" name="title" required
-               class="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
-      </div>
+<div class="create-list-page">
 
-      <div class="mb-6">
-        <label for="description" class="block text-lg font-medium text-gray-700">Description</label>
-        <textarea id="description" [(ngModel)]="list.description" name="description"
-                  class="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"></textarea>
-      </div>
-
-      <h2 class="text-2xl font-semibold mb-4">Add Books</h2>
-      <div class="mb-4">
-        <div class="relative flex items-center">
-          <input
-            type="text"
-            [(ngModel)]="query"
-            (input)="onSearch()"
-            name="searchQuery"
-            placeholder="Search..."
-            class="w-full px-4 py-2 text-gray-700 focus:outline-none rounded-l-lg"
-          />
-        </div>
-        <div
-          *ngIf="dropdownVisible"
-          class="absolute w-full bg-white border border-gray-300 rounded-b-lg shadow-lg mt-1 z-10"
-        >
-          <div *ngIf="books.length > 0" class="p-4">
-            <h3 class="text-lg font-semibold text-gray-700 mb-2">Books</h3>
-            <ul>
-              <li *ngFor="let book of books.slice(0, 3)" (click)="onSelectItem(book)" class="cursor-pointer hover:bg-gray-100 p-2 rounded">
-                <div class="flex">
-                  <img *ngIf="book.volumeInfo.imageLinks?.thumbnail" [src]="book.volumeInfo.imageLinks.thumbnail" class="w-12 h-12 mr-4 rounded" alt="Book Cover">
-                  <div>
-                    <p class="font-medium text-gray-800">{{ book.volumeInfo.title }}</p>
-                    <p class="text-sm text-gray-600">{{ book.volumeInfo.authors?.join(', ') }}</p>
-                  </div>
-                </div>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <!-- List of added books -->
-      <div *ngFor="let book of list.books; let i = index" class="mb-4 p-4 border rounded-lg bg-white shadow-sm">
-        <div class="mb-4">
-          <label for="bookTitle{{i}}" class="block text-lg font-medium text-gray-700">Book Title</label>
-          <input id="bookTitle{{i}}" [value]="book.title" readonly
-                 class="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
-        </div>
-
-        <div class="mb-4" *ngIf="book.showDescriptionInput">
-          <label for="bookDescription{{i}}" class="block text-lg font-medium text-gray-700">Book Description</label>
-          <textarea id="bookDescription{{i}}" [(ngModel)]="book.description" name="bookDescription{{i}}"
-                    class="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"></textarea>
-        </div>
-        <button type="button" (click)="toggleDescriptionInput(i)" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
-          {{ book.showDescriptionInput ? 'Save Description' : 'Add Description' }}
-        </button>
-        <button type="button" (click)="removeBook(i)"
-                class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">Remove Book</button>
-      </div>
-
-      <div class="flex justify-between items-center">
-        <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Create List</button>
-      </div>
-    </form>
+  <div class="create-list-header">
+    <mat-icon class="create-list-header__icon">playlist_add</mat-icon>
+    <h1 class="create-list-header__title">Create a List</h1>
+    <p class="create-list-header__sub">Curate books around a theme, mood, or topic</p>
   </div>
+
+  <form (ngSubmit)="onSubmit()" class="create-list-form cl-card">
+
+    <!-- Title & Description -->
+    <div class="create-list-form__fields">
+      <div class="form-field">
+        <label class="form-field__label">List Title <span class="form-field__required">*</span></label>
+        <input [(ngModel)]="list.title" name="title" required
+               placeholder="e.g. My Favourite Sci-Fi Books"
+               class="form-field__input">
+      </div>
+      <div class="form-field">
+        <label class="form-field__label">Description <span class="form-field__optional">(optional)</span></label>
+        <textarea [(ngModel)]="list.description" name="description" rows="2"
+                  placeholder="What's this list about?"
+                  class="form-field__input form-field__input--ta"></textarea>
+      </div>
+    </div>
+
+    <!-- Book search -->
+    <div class="create-list-search">
+      <h2 class="create-list-search__heading">
+        <mat-icon>search</mat-icon> Add Books
+      </h2>
+      <div class="search-wrap">
+        <input
+          type="text"
+          [(ngModel)]="query"
+          (input)="onSearch()"
+          (blur)="dropdownVisible = false"
+          name="searchQuery"
+          placeholder="Search by title or author…"
+          class="form-field__input search-wrap__input"
+          autocomplete="off">
+        <mat-icon class="search-wrap__icon">search</mat-icon>
+
+        <ul *ngIf="dropdownVisible && searchResults.length > 0" class="search-dropdown">
+          <li *ngFor="let item of searchResults.slice(0, 5)"
+              (mousedown)="onSelectItem(item)"
+              class="search-dropdown__item">
+            <img *ngIf="item.volumeInfo.imageLinks?.thumbnail"
+                 [src]="item.volumeInfo.imageLinks.thumbnail"
+                 class="search-dropdown__cover" alt="">
+            <div *ngIf="!item.volumeInfo.imageLinks?.thumbnail" class="search-dropdown__cover search-dropdown__cover--empty">
+              <mat-icon>menu_book</mat-icon>
+            </div>
+            <div class="search-dropdown__info">
+              <span class="search-dropdown__title">{{ item.volumeInfo.title }}</span>
+              <span class="search-dropdown__author">{{ item.volumeInfo.authors?.join(', ') }}</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Added books -->
+    <div *ngIf="list.books.length > 0" class="added-books">
+      <h3 class="added-books__heading">Books in this list ({{ list.books.length }})</h3>
+      <ul class="added-books__list">
+        <li *ngFor="let book of list.books; let i = index" class="added-book-row">
+          <img *ngIf="book.cover_image" imgFade [src]="book.cover_image" alt="" class="added-book-row__cover">
+          <div *ngIf="!book.cover_image" class="added-book-row__cover added-book-row__cover--empty">
+            <mat-icon>menu_book</mat-icon>
+          </div>
+          <div class="added-book-row__body">
+            <p class="added-book-row__title">{{ book.title }}</p>
+            <div *ngIf="book.showDescriptionInput" class="added-book-row__desc-wrap">
+              <input [(ngModel)]="book.description"
+                     [name]="'bookDesc' + i"
+                     placeholder="Add a note about this book…"
+                     class="form-field__input added-book-row__desc-input">
+            </div>
+            <button type="button" (click)="toggleDescriptionInput(i)" class="added-book-row__note-btn">
+              <mat-icon>{{ book.showDescriptionInput ? 'check' : 'note_add' }}</mat-icon>
+              {{ book.showDescriptionInput ? 'Done' : 'Add note' }}
+            </button>
+          </div>
+          <button type="button" (click)="removeBook(i)" class="added-book-row__remove" title="Remove">
+            <mat-icon>close</mat-icon>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div *ngIf="list.books.length === 0" class="added-books-empty">
+      <mat-icon>library_add</mat-icon>
+      <p>No books added yet. Search above to add books.</p>
+    </div>
+
+    <!-- Actions -->
+    <div class="create-list-actions">
+      <button type="button" (click)="router.navigate(['/profile', userId])" class="cl-btn-secondary">
+        Cancel
+      </button>
+      <button type="submit" [disabled]="isSubmitting" class="cl-btn-primary">
+        <mat-icon>{{ isSubmitting ? 'hourglass_empty' : 'playlist_add_check' }}</mat-icon>
+        {{ isSubmitting ? 'Creating…' : 'Create List' }}
+      </button>
+    </div>
+
+  </form>
 </div>

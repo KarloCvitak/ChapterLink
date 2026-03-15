@@ -25,6 +25,8 @@ export class CriticComponent implements OnInit {
   currentStatus: number | null = null;
   isAdmin = false;
 
+  filterRating: number | null = null;
+
   hoverState: Record<number, boolean> = {};
   likeState: Partial<Record<number, ReviewLikeState>> = {};
 
@@ -180,6 +182,15 @@ export class CriticComponent implements OnInit {
         }
       },
     });
+  }
+
+  get filteredCritics(): any[] {
+    if (this.filterRating === null) return this.critics;
+    return this.critics.filter((c: any) => c.rating === this.filterRating);
+  }
+
+  setFilterRating(rating: number | null): void {
+    this.filterRating = this.filterRating === rating ? null : rating;
   }
 
   get ratingStats(): { avg: string; dist: { star: number; count: number; pct: number }[] } {

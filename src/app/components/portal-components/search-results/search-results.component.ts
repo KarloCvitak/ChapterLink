@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SearchService } from '../../../services/portal-services/search.service';
+import { getAvatarColor } from '../../../utils/avatar-color';
 
 @Component({
   selector: 'app-search-results',
@@ -17,6 +18,7 @@ export class SearchResultsComponent implements OnInit {
   filteredBooks: any[] = [];
   genres: string[] = [];
   selectedGenre: string = '';
+  getAvatarColor = getAvatarColor;
 
   constructor(private route: ActivatedRoute, private searchService: SearchService, private router: Router) { }
 

@@ -16,10 +16,22 @@ export class UserService {
     return this.http.put(`${USER_ENDPOINTS.BASE}/${userId}`, { username });
   }
 
+  updateProfile(userId: number | null, data: { username?: string; email?: string; currentPassword?: string; newPassword?: string }): Observable<any> {
+    return this.http.put(`${USER_ENDPOINTS.BASE}/${userId}`, data);
+  }
+
   getCurrentUserId(): number | null {
     const token = this.tokenService.getToken();
     if (!token) return null;
     return this.tokenService.parseToken(token)?.id ?? null;
+  }
+
+  getReadingGoal(userId: number): Observable<any> {
+    return this.http.get(USER_ENDPOINTS.GOAL(userId));
+  }
+
+  setReadingGoal(userId: number, goal: number | null): Observable<any> {
+    return this.http.put(USER_ENDPOINTS.GOAL(userId), { reading_goal: goal });
   }
 
   checkUsernameEmail(username: string, email: string): Observable<any> {

@@ -18,13 +18,13 @@
   <div *ngIf="books.length > 0; else noBooks" class="list-books">
     <ul class="list-books__grid">
       <li *ngFor="let book of books" class="list-book-card cl-card">
-        <img *ngIf="book.cover_image" [src]="book.cover_image" alt="{{ book.title }}" class="list-book-card__cover">
-        <div *ngIf="!book.cover_image" class="list-book-card__cover list-book-card__cover--empty">
+        <img *ngIf="book.Book?.cover_image" imgFade [src]="book.Book.cover_image" alt="{{ book.Book.title }}" class="list-book-card__cover">
+        <div *ngIf="!book.Book?.cover_image" class="list-book-card__cover list-book-card__cover--empty">
           <mat-icon>menu_book</mat-icon>
         </div>
         <div class="list-book-card__info">
-          <p class="list-book-card__title">{{ book.title }}</p>
-          <p *ngIf="book.listAttributes?.description" class="list-book-card__note">{{ book.listAttributes.description }}</p>
+          <p class="list-book-card__title">{{ book.Book?.title }}</p>
+          <p *ngIf="book.description" class="list-book-card__note">{{ book.description }}</p>
         </div>
       </li>
     </ul>

@@ -27,6 +27,7 @@
               class="write-review__textarea"
               rows="3"
               placeholder="What did you think of this book?"></textarea>
+    <span class="char-counter">{{ newCritic.review_text?.length || 0 }} / 1000</span>
     <div class="write-review__footer">
       <div class="write-review__stars">
         <ng-container *ngFor="let star of [1,2,3,4,5]">
@@ -43,13 +44,28 @@
     </div>
   </div>
 
+  <!-- ── Rating filter ──────────────────────────────────── -->
+  <div *ngIf="critics.length > 1" class="rating-filter">
+    <span class="rating-filter__label">Filter:</span>
+    <button (click)="setFilterRating(null)"
+            [class.rating-filter__btn--active]="filterRating === null"
+            class="rating-filter__btn">All</button>
+    <button *ngFor="let s of [5,4,3,2,1]"
+            (click)="setFilterRating(s)"
+            [class.rating-filter__btn--active]="filterRating === s"
+            class="rating-filter__btn">
+      {{ s }}★
+    </button>
+  </div>
+
   <!-- ── Review list ─────────────────────────────────────── -->
-  <ul *ngIf="critics.length > 0" class="critic-list">
-    <li *ngFor="let critic of critics" class="critic-card cl-card">
+  <ul *ngIf="filteredCritics.length > 0" class="critic-list">
+    <li *ngFor="let critic of filteredCritics" class="critic-card cl-card">
 
       <!-- Edit mode -->
       <div *ngIf="critic.editMode" class="critic-edit">
         <textarea [(ngModel)]="critic.editCriticData.review_text" class="critic-edit__ta" rows="3"></textarea>
+        <span class="char-counter">{{ critic.editCriticData.review_text?.length || 0 }} / 1000</span>
         <div class="critic-edit__stars">
           <ng-container *ngFor="let star of [1,2,3,4,5]">
             <svg (click)="critic.editCriticData.rating = star"
@@ -75,7 +91,7 @@
             <span class="cl-avatar critic-card__avatar">{{ getUserInitials(critic.User.username) }}</span>
             <div>
               <p class="critic-card__username">{{ critic.User.username }}</p>
-              <p class="critic-card__date">{{ critic.created_at | date:'MMM d, y' }}</p>
+              <p class="critic-card__date">{{ critic.created_at | relativeTime }}</p>
             </div>
           </a>
 
@@ -131,9 +147,13 @@
     </li>
   </ul>
 
-  <div *ngIf="critics.length === 0" class="critic__empty-state">
+  <div *ngIf="filteredCritics.length === 0 && critics.length === 0" class="critic__empty-state">
     <mat-icon>rate_review</mat-icon>
     <p>No reviews yet. Be the first!</p>
+  </div>
+  <div *ngIf="filteredCritics.length === 0 && critics.length > 0" class="critic__empty-state">
+    <mat-icon>filter_list</mat-icon>
+    <p>No reviews with {{ filterRating }}★ rating.</p>
   </div>
 
 </div>

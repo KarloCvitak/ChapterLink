@@ -7,6 +7,7 @@ import { GoogleBooksVolume, toUserBook } from '../../models/models';
 @Injectable({ providedIn: 'root' })
 export class UserBookService {
   private readonly baseUrl = USER_BOOK_ENDPOINTS.BASE;
+  private readonly favoriteUrl = USER_BOOK_ENDPOINTS.FAVORITE;
 
   constructor(private http: HttpClient) {}
 
@@ -30,11 +31,28 @@ export class UserBookService {
     return this.http.get<any>(`${this.baseUrl}/status`, { params });
   }
 
-  getBooksByStatus(userId: number | null, statusId: number | null): Observable<any> {
-    return this.http.get(`${this.baseUrl}/user/${userId}/status/${statusId}`);
+  getBooksByStatus(userId: number | null, statusId: number | null, limit = 12, offset = 0): Observable<any> {
+    return this.http.get(`${this.baseUrl}/user/${userId}/status/${statusId}`, {
+      params: { limit: String(limit), offset: String(offset) },
+    });
   }
 
   removeBookStatus(userId: number, bookId: string): Observable<any> {
     return this.http.delete(`${this.baseUrl}/${userId}/${bookId}/status`);
+  }
+
+  getFavoriteStatus(userId: number, googleBooksId: string): Observable<any> {
+    const params = new HttpParams()
+      .set('user_id', userId)
+      .set('google_books_id', googleBooksId);
+    return this.http.get<any>(this.favoriteUrl, { params });
+  }
+
+  addFavorite(userId: number | null, bookData: GoogleBooksVolume): Observable<any> {
+    return this.addBookToUserStatus(userId, bookData, 4);
+  }
+
+  removeFavorite(userId: number, googleBooksId: string): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/${userId}/${googleBooksId}/favorite`);
   }
 }

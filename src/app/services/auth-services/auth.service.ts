@@ -19,4 +19,8 @@ export class AuthService {
   register(credentials: AuthCredentials): Observable<any> {
     return this.http.post(AUTH_ENDPOINTS.REGISTER, credentials);
   }
+
+  impersonateUser(targetUserId: number): Observable<any> {
+    return this.http.post(AUTH_ENDPOINTS.IMPERSONATE, { target_user_id: targetUserId });
+  }
 }

@@ -3,4 +3,5 @@ export interface TokenPayload {
   email: string;
   roles: string[];
   exp: number;
+  impersonatedBy?: number;
 }

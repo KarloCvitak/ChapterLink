@@ -1,12 +1,10 @@
-
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Location } from '@angular/common';
 import { SearchService } from '../../../services/portal-services/search.service';
 import { UserBookService } from '../../../services/portal-services/user-book.service';
-import { AuthService } from '../../../services/auth-services/auth.service';
-import {LikeService} from "../../../services/portal-services/like.service";
-import {UserService} from "../../../services/user-services/user.service";
+import { UserService } from '../../../services/user-services/user.service';
+import { burstConfetti } from '../../../utils/confetti';
 
 @Component({
   selector: 'app-book-detail',
@@ -18,15 +16,15 @@ export class BookDetailComponent implements OnInit {
   book: any;
   userId: number | null = null;
   currentStatus: number | null = null;
+  isFavorited = false;
 
   constructor(
     private route: ActivatedRoute,
     private location: Location,
     private searchService: SearchService,
     private userBookService: UserBookService,
-    private authService: AuthService,
     private userService: UserService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.userId = this.userService.getCurrentUserId();
@@ -36,6 +34,7 @@ export class BookDetailComponent implements OnInit {
         this.book = book;
         if (this.userId) {
           this.getCurrentStatus();
+          this.getFavoriteStatus();
         }
       });
     });
@@ -51,31 +50,48 @@ export class BookDetailComponent implements OnInit {
     }
   }
 
+  getFavoriteStatus() {
+    if (this.userId && this.book) {
+      this.userBookService.getFavoriteStatus(this.userId, this.book.id).subscribe(response => {
+        if (response.status === 'OK') {
+          this.isFavorited = response.isFavorited;
+        }
+      });
+    }
+  }
+
   addToStatus(statusId: number) {
     if (this.userId && this.book) {
       if (this.currentStatus === statusId) {
-        // If the current status is the same as the clicked status, deselect it
-        this.userBookService.removeBookStatus(this.userId, this.book.id).subscribe(response => {
-          console.log('Book status removed', response);
+        this.userBookService.removeBookStatus(this.userId, this.book.id).subscribe(() => {
           this.currentStatus = null;
         });
       } else {
-        // Otherwise, update the status
-        this.userBookService.addBookToUserStatus(this.userId, this.book, statusId).subscribe(response => {
-          console.log('Book status updated', response);
+        const prevStatus = this.currentStatus;
+        this.userBookService.addBookToUserStatus(this.userId, this.book, statusId).subscribe(() => {
+          if (statusId === 2 && prevStatus !== 2) burstConfetti();
           this.currentStatus = statusId;
         });
       }
     }
   }
 
+  toggleFavorite() {
+    if (!this.userId || !this.book) return;
+    if (this.isFavorited) {
+      this.userBookService.removeFavorite(this.userId, this.book.id).subscribe(() => {
+        this.isFavorited = false;
+      });
+    } else {
+      this.userBookService.addFavorite(this.userId, this.book).subscribe(() => {
+        this.isFavorited = true;
+      });
+    }
+  }
 
   goBack(): void { this.location.back(); }
 
   isActive(statusId: number): boolean {
     return this.currentStatus === statusId;
   }
-
-
-
 }

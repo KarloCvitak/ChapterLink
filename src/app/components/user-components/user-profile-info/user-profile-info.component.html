@@ -1,48 +1,24 @@
-<div class="upi">
-  <div class="upi__card cl-card">
+<div class="upi__inner">
 
-    <!-- Settings button (own profile) -->
-    <button *ngIf="isOwnProfile" (click)="toggleEdit()" class="upi__settings-btn" title="Edit profile">
-      <mat-icon>settings</mat-icon>
+  <!-- Avatar -->
+  <div class="cl-avatar upi__avatar" [style.background]="getAvatarColor(user?.username)">{{ getUserInitials(user.username) }}</div>
+
+  <!-- Info -->
+  <h2 class="upi__name">{{ user.username }}</h2>
+  <span *ngIf="isOwnProfile" class="upi__own-badge">Your Profile</span>
+  <p class="upi__followers">
+    <span class="upi__followers-count">{{ user.followersCount }}</span>
+    {{ user.followersCount === 1 ? 'follower' : 'followers' }}
+  </p>
+
+  <!-- Follow / Unfollow -->
+  <div *ngIf="!isOwnProfile" class="upi__follow">
+    <button *ngIf="!isFollowing" (click)="follow()" class="cl-btn-primary upi__follow-btn" [ngClass]="followAnim">
+      <mat-icon>person_add</mat-icon> Follow
     </button>
-
-    <!-- Avatar -->
-    <div class="cl-avatar upi__avatar">{{ getUserInitials(user.username) }}</div>
-
-    <!-- Info -->
-    <h2 class="upi__name">{{ user.username }}</h2>
-    <span *ngIf="isOwnProfile" class="upi__own-badge">Your Profile</span>
-    <p class="upi__followers">
-      <span class="upi__followers-count">{{ user.followersCount }}</span>
-      {{ user.followersCount === 1 ? 'follower' : 'followers' }}
-    </p>
-
-    <!-- Follow / Unfollow -->
-    <div *ngIf="!isOwnProfile" class="upi__follow">
-      <button *ngIf="!isFollowing" (click)="follow()" class="cl-btn-primary upi__follow-btn" [ngClass]="followAnim">
-        <mat-icon>person_add</mat-icon> Follow
-      </button>
-      <button *ngIf="isFollowing" (click)="unfollow()" class="cl-btn-danger upi__follow-btn" [ngClass]="followAnim">
-        <mat-icon>person_remove</mat-icon> Unfollow
-      </button>
-    </div>
-
-    <!-- Edit username form -->
-    <div *ngIf="isEditing" class="upi__edit-form">
-      <h3 class="upi__edit-title">Update username</h3>
-      <form (ngSubmit)="updateUsername()">
-        <input [(ngModel)]="newUsername"
-               name="newUsername"
-               type="text"
-               class="upi__edit-input"
-               placeholder="New username"
-               required>
-        <div class="upi__edit-actions">
-          <button type="submit" class="cl-btn-primary">Save</button>
-          <button type="button" (click)="toggleEdit(false)" class="cl-btn-secondary">Cancel</button>
-        </div>
-      </form>
-    </div>
-
+    <button *ngIf="isFollowing" (click)="unfollow()" class="cl-btn-danger upi__follow-btn" [ngClass]="followAnim">
+      <mat-icon>person_remove</mat-icon> Unfollow
+    </button>
   </div>
+
 </div>

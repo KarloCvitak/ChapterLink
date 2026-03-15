@@ -6,59 +6,125 @@
   background: var(--cl-cream);
 }
 
-/* ── Top navigation bar ─────────────────────────────────── */
+/* ── Top bar — search is the hero, actions are secondary ── */
 .cl-topbar {
   position: sticky;
   top: 0;
   z-index: 90;
-  background: color-mix(in srgb, var(--cl-white) 95%, transparent);
-  border-bottom: 1px solid var(--cl-cream-dark);
+  background: color-mix(in srgb, var(--cl-cream) 70%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--cl-cream-dark) 50%, transparent);
   padding: 0 20px;
+  display: grid;
+  /* left spacer | search | actions */
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  backdrop-filter: blur(12px);
+  height: 50px;
+}
+
+/* Search sits in the centre column */
+.cl-topbar__search {
+  grid-column: 2;
+  width: 420px;
+  max-width: calc(100vw - 160px);
+}
+
+/* Actions pinned to the right column */
+.cl-topbar__actions {
+  grid-column: 3;
   display: flex;
   align-items: center;
-  gap: 4px;
-  backdrop-filter: blur(8px);
-  height: 56px;
+  justify-content: flex-end;
+  gap: 0;
 }
 
-/* Search pushed to the right of nav links */
-.cl-topbar__search {
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-/* Theme toggle & logout icon buttons */
+/* Ghost icon buttons */
 .cl-topbar__action {
-  color: var(--cl-brown-mid) !important;
+  color: var(--cl-brown-light) !important;
+  opacity: 0.6;
   flex-shrink: 0;
+  transition: opacity 0.18s !important;
 }
+
+.cl-topbar__action:hover { opacity: 1 !important; }
 
 .cl-topbar__logout {
-  color: var(--cl-rose) !important;
-  margin-left: 4px;
+  color: var(--cl-brown-light) !important;
+  opacity: 0.45;
   flex-shrink: 0;
+  transition: opacity 0.18s, color 0.18s !important;
 }
 
-/* Page content */
+.cl-topbar__logout:hover {
+  opacity: 1 !important;
+  color: var(--cl-rose) !important;
+}
+
+/* ── Page content ───────────────────────────────────────── */
 .cl-page {
-  padding: 32px 24px 48px;
-  max-width: 960px;
+  padding: 32px 32px 100px; /* 100px bottom clears the fixed bottom nav */
+  max-width: 1240px;
   margin: 0 auto;
   width: 100%;
   box-sizing: border-box;
   overflow: hidden;
 }
 
-/* ── Responsive ────────────────────────────────────────── */
-@media (max-width: 768px) {
-  .cl-topbar { padding: 0 12px; }
-  .cl-page   { padding: 20px 16px 32px; }
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .cl-topbar {
+    padding: 0 12px;
+    /* On small screens: search fills left, actions pinned right */
+    grid-template-columns: 1fr auto;
+  }
+  .cl-topbar__search {
+    grid-column: 1;
+    width: auto;
+  }
+  .cl-topbar__actions { grid-column: 2; }
+  .cl-page { padding: 20px 16px 90px; }
 }
+
+/* ── Impersonation banner ───────────────────────────────── */
+.impersonation-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  background: #1a5c2a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  z-index: 100;
+}
+
+.impersonation-banner mat-icon { font-size: 18px; width: 18px; height: 18px; opacity: 0.85; }
+
+.impersonation-banner__exit {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.impersonation-banner__exit:hover { background: rgba(255,255,255,0.25); }
+.impersonation-banner__exit mat-icon { font-size: 14px; width: 14px; height: 14px; }
 
 /* ── Scroll to top button ───────────────────────────────── */
 .scroll-top-btn {
   position: fixed;
-  bottom: 28px;
+  bottom: 76px; /* sits above the bottom nav */
   left: 50%;
   transform: translateX(-50%);
   width: 40px;
@@ -78,3 +144,24 @@
 }
 .scroll-top-btn:hover { background: var(--cl-amber-dark); transform: translateX(-50%) translateY(-2px); }
 .scroll-top-btn mat-icon { font-size: 22px; width: 22px; height: 22px; }
+
+/* ── Loading progress bar ───────────────────────────────── */
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.nav-progress--active { opacity: 1; }
+.nav-progress__bar {
+  height: 100%;
+  background: var(--cl-amber);
+  transition: width 0.1s linear;
+  border-radius: 0 2px 2px 0;
+  box-shadow: 0 0 6px var(--cl-amber);
+}

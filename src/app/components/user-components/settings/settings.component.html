@@ -1,0 +1,101 @@
+<div class="settings-page">
+
+  <!-- Header -->
+  <div class="settings-header">
+    <mat-icon class="settings-header__icon">manage_accounts</mat-icon>
+    <div>
+      <h1 class="settings-header__title">Account Settings</h1>
+      <p class="settings-header__sub">Manage your profile and security preferences</p>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="settings-tabs">
+    <button class="settings-tab" [class.settings-tab--active]="activeTab === 'profile'" (click)="activeTab = 'profile'">
+      <mat-icon>person</mat-icon>
+      Profile
+    </button>
+    <button class="settings-tab" [class.settings-tab--active]="activeTab === 'security'" (click)="activeTab = 'security'">
+      <mat-icon>lock</mat-icon>
+      Security
+    </button>
+  </div>
+
+  <!-- Profile tab -->
+  <section *ngIf="activeTab === 'profile'" class="settings-section cl-card">
+
+    <div class="settings-avatar">
+      <span class="cl-avatar settings-avatar__initials"
+            [style.background]="user ? getAvatarColor(user.username) : '#C8813A'">
+        {{ user?.username?.slice(0,2)?.toUpperCase() || '??' }}
+      </span>
+      <div>
+        <p class="settings-avatar__name">{{ user?.username }}</p>
+        <p class="settings-avatar__email">{{ user?.email }}</p>
+      </div>
+    </div>
+
+    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="settings-form">
+      <mat-form-field appearance="fill" class="settings-form__field cl-mat-field">
+        <mat-label>Username</mat-label>
+        <input matInput formControlName="username">
+        <mat-error *ngIf="profileForm.get('username')?.errors?.['required']">Username is required</mat-error>
+        <mat-error *ngIf="profileForm.get('username')?.errors?.['minlength']">At least 3 characters</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="settings-form__field cl-mat-field">
+        <mat-label>Email address</mat-label>
+        <input matInput type="email" formControlName="email">
+        <mat-error *ngIf="profileForm.get('email')?.errors?.['required']">Email is required</mat-error>
+        <mat-error *ngIf="profileForm.get('email')?.errors?.['email']">Invalid email format</mat-error>
+      </mat-form-field>
+
+      <div class="settings-form__actions">
+        <button type="submit" [disabled]="isSavingProfile" class="cl-btn-primary">
+          <mat-icon>save</mat-icon>
+          {{ isSavingProfile ? 'Saving…' : 'Save Changes' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Security tab -->
+  <section *ngIf="activeTab === 'security'" class="settings-section cl-card">
+
+    <p class="settings-section__hint">
+      Choose a strong password you don't use elsewhere.
+    </p>
+
+    <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" class="settings-form">
+      <mat-form-field appearance="fill" class="settings-form__field cl-mat-field">
+        <mat-label>Current password</mat-label>
+        <input matInput type="password" formControlName="currentPassword">
+        <mat-error *ngIf="passwordForm.get('currentPassword')?.errors?.['required']">Required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="settings-form__field cl-mat-field">
+        <mat-label>New password</mat-label>
+        <input matInput type="password" formControlName="newPassword">
+        <mat-error *ngIf="passwordForm.get('newPassword')?.errors?.['required']">Required</mat-error>
+        <mat-error *ngIf="passwordForm.get('newPassword')?.errors?.['minlength']">At least 8 characters</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="settings-form__field cl-mat-field">
+        <mat-label>Confirm new password</mat-label>
+        <input matInput type="password" formControlName="confirmPassword">
+        <mat-error *ngIf="passwordForm.get('confirmPassword')?.errors?.['required']">Required</mat-error>
+        <mat-error *ngIf="passwordForm.hasError('passwordMismatch') && passwordForm.get('confirmPassword')?.touched">
+          Passwords do not match
+        </mat-error>
+      </mat-form-field>
+
+      <div class="settings-form__actions">
+        <button type="submit" [disabled]="isSavingPassword" class="cl-btn-primary">
+          <mat-icon>lock_reset</mat-icon>
+          {{ isSavingPassword ? 'Saving…' : 'Change Password' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+</div>

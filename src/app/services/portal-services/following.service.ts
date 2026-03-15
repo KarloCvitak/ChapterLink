@@ -8,8 +8,10 @@ export class FollowingService {
   constructor(private http: HttpClient) {}
 
   /** Returns reviews from all users the given user follows */
-  getReviewsFromFollowedUsers(userId: number | null): Observable<any> {
-    return this.http.get(`${FOLLOWING_ENDPOINTS.FOLLOWINGS}${userId}`);
+  getReviewsFromFollowedUsers(userId: number | null, limit = 20, offset = 0): Observable<any> {
+    return this.http.get(`${FOLLOWING_ENDPOINTS.FOLLOWINGS}${userId}`, {
+      params: { limit: String(limit), offset: String(offset) },
+    });
   }
 
   followUser(followerId: number | null, followedId: number): Observable<any> {

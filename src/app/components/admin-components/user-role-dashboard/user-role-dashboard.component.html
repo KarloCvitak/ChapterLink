@@ -1,57 +1,163 @@
 <div class="admin-page">
 
+  <!-- Header -->
   <div class="admin-header">
-    <div class="admin-header__icon">
-      <mat-icon>admin_panel_settings</mat-icon>
+    <div class="admin-header__left">
+      <div class="admin-header__icon">
+        <mat-icon>admin_panel_settings</mat-icon>
+      </div>
+      <div>
+        <h1 class="admin-header__title">Admin Dashboard</h1>
+        <p class="admin-header__sub">Manage user roles and permissions</p>
+      </div>
     </div>
-    <div>
-      <h1 class="admin-header__title">Role Dashboard</h1>
-      <p class="admin-header__sub">Manage reader permissions</p>
+    <button (click)="loadUsersAndRoles()" class="admin-refresh-btn" title="Refresh">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="admin-stats">
+    <div class="admin-stat-card">
+      <mat-icon class="admin-stat-card__icon admin-stat-card__icon--users">group</mat-icon>
+      <div>
+        <span class="admin-stat-card__value">{{ users.length }}</span>
+        <span class="admin-stat-card__label">Total Users</span>
+      </div>
+    </div>
+    <div class="admin-stat-card">
+      <mat-icon class="admin-stat-card__icon admin-stat-card__icon--admin">shield</mat-icon>
+      <div>
+        <span class="admin-stat-card__value">{{ adminCount }}</span>
+        <span class="admin-stat-card__label">Admins</span>
+      </div>
+    </div>
+    <div class="admin-stat-card">
+      <mat-icon class="admin-stat-card__icon admin-stat-card__icon--reviews">rate_review</mat-icon>
+      <div>
+        <span class="admin-stat-card__value">{{ totalReviews }}</span>
+        <span class="admin-stat-card__label">Reviews</span>
+      </div>
+    </div>
+    <div class="admin-stat-card">
+      <mat-icon class="admin-stat-card__icon admin-stat-card__icon--books">menu_book</mat-icon>
+      <div>
+        <span class="admin-stat-card__value">{{ totalBooks }}</span>
+        <span class="admin-stat-card__label">Books</span>
+      </div>
     </div>
   </div>
 
-  <div class="admin-table-wrap cl-card">
-    <table class="admin-table">
-      <thead>
-        <tr>
-          <th>Reader</th>
-          <th>Email</th>
-          <th>Roles</th>
-          <th>Assign Role</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let user of users">
-          <td>
-            <div class="admin-table__user">
-              <span class="cl-avatar admin-table__avatar">{{ user.username?.slice(0,2)?.toUpperCase() }}</span>
-              <span class="admin-table__username">{{ user.username }}</span>
-            </div>
-          </td>
-          <td class="admin-table__email">{{ user.email }}</td>
-          <td>
-            <div class="admin-table__roles">
-              <span *ngFor="let role of user.Roles" class="role-badge">
-                {{ role.role_name }}
-                <button (click)="removeRole(user.user_id, role.role_id)" class="role-badge__remove" title="Remove role">
-                  <mat-icon>close</mat-icon>
+  <!-- User table -->
+  <div class="admin-panel cl-card">
+
+    <!-- Toolbar -->
+    <div class="admin-panel__toolbar">
+      <div class="admin-search">
+        <mat-icon class="admin-search__icon">search</mat-icon>
+        <input
+          [(ngModel)]="searchQuery"
+          placeholder="Search by name or email…"
+          class="admin-search__input">
+        <button *ngIf="searchQuery" (click)="searchQuery = ''" class="admin-search__clear">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <span class="admin-panel__count">
+        {{ filteredUsers.length }} of {{ users.length }} users
+      </span>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="admin-loading">
+      <div *ngFor="let s of [1,2,3,4,5]" class="admin-skeleton-row">
+        <div class="admin-skeleton admin-skeleton--avatar"></div>
+        <div class="admin-skeleton admin-skeleton--name"></div>
+        <div class="admin-skeleton admin-skeleton--email"></div>
+        <div class="admin-skeleton admin-skeleton--badge"></div>
+        <div class="admin-skeleton admin-skeleton--btn"></div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div *ngIf="!isLoading" class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th class="admin-table__th--action">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of filteredUsers" [class.admin-table__row--admin]="isAdmin(user)">
+            <td>
+              <div class="admin-table__user">
+                <span class="cl-avatar admin-table__avatar"
+                      [style.background]="getAvatarColor(user.username)">
+                  {{ getUserInitials(user.username) }}
+                </span>
+                <div>
+                  <span class="admin-table__username">{{ user.username }}</span>
+                  <span *ngIf="isAdmin(user)" class="admin-table__you-badge">Admin</span>
+                </div>
+              </div>
+            </td>
+            <td class="admin-table__email">{{ user.email }}</td>
+            <td>
+              <div class="admin-table__roles">
+                <span *ngFor="let role of user.Roles"
+                      class="role-badge"
+                      [class.role-badge--admin]="role.role_id === ADMIN_ROLE_ID">
+                  <mat-icon>{{ role.role_id === ADMIN_ROLE_ID ? 'shield' : 'person' }}</mat-icon>
+                  {{ role.role_name }}
+                </span>
+                <span *ngIf="!user.Roles?.length" class="role-badge role-badge--none">No roles</span>
+              </div>
+            </td>
+            <td class="admin-table__td--action">
+              <div class="action-group">
+                <a [routerLink]="['/profile', user.user_id]"
+                   class="action-btn action-btn--profile"
+                   title="View profile">
+                  <mat-icon>open_in_new</mat-icon>
+                </a>
+                <button *ngIf="user.user_id !== currentUserId"
+                        (click)="loginAs(user)"
+                        class="action-btn action-btn--impersonate"
+                        title="Login as this user">
+                  <mat-icon>switch_account</mat-icon>
+                  Login As
                 </button>
-              </span>
-            </div>
-          </td>
-          <td>
-            <div class="admin-table__assign">
-              <select [(ngModel)]="selectedRoleId" class="admin-table__select">
-                <option *ngFor="let role of roles" [value]="role.role_id">{{ role.role_name }}</option>
-              </select>
-              <button (click)="addRole(user.user_id)" class="cl-btn-primary admin-table__add-btn">
-                <mat-icon>add</mat-icon> Add
-              </button>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+                <button *ngIf="!isAdmin(user)"
+                        (click)="grantAdmin(user)"
+                        class="action-btn action-btn--grant"
+                        title="Grant Admin">
+                  <mat-icon>shield</mat-icon>
+                  Grant Admin
+                </button>
+                <button *ngIf="isAdmin(user) && user.user_id !== currentUserId"
+                        (click)="revokeAdmin(user)"
+                        class="action-btn action-btn--revoke"
+                        title="Revoke Admin">
+                  <mat-icon>shield_with_heart</mat-icon>
+                  Revoke Admin
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="filteredUsers.length === 0">
+            <td colspan="4" class="admin-table__empty">
+              <mat-icon>manage_search</mat-icon>
+              <p>No users match "{{ searchQuery }}"</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
   </div>
 
 </div>
