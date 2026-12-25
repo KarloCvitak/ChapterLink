@@ -5,8 +5,8 @@ A social book-review platform where readers can track their reading, write revie
 ## Tech Stack
 
 **Frontend (this repo)**
-- Angular 17 (NgModule-based)
-- Angular Material 17
+- Angular 22 (NgModule-based)
+- Angular Material 22
 - Tailwind CSS 3
 - RxJS 7 / TypeScript 5
 
@@ -23,8 +23,7 @@ A social book-review platform where readers can track their reading, write revie
 
 ## Prerequisites
 
-- Node.js 18+
-- Angular CLI 17: `npm install -g @angular/cli`
+- Node.js 22.22.3+, 24.15.0+, or 26+
 - MySQL database (for the backend)
 - Google Books API key
 
@@ -42,15 +41,14 @@ npm install
 
 ### 2. Configure environment
 
-Create or update `src/environments/environment.ts`:
+Copy the example file to create your local development config:
 
-```typescript
-export const environment = {
-  production: false,
-  apiBaseUrl: 'http://localhost:3000/api',
-  googleBooksApiKey: 'YOUR_GOOGLE_BOOKS_API_KEY'
-};
+```bash
+cp src/environments/environment.example.ts src/environments/environment.ts
 ```
+
+Set your Google Books API key in `environment.ts`. Environment files are
+gitignored; do not commit real API keys.
 
 ### 3. Start the backend
 
@@ -59,10 +57,11 @@ Follow the setup instructions in the [Chapterlink_Server](../Chapterlink_Server)
 ### 4. Run the dev server
 
 ```bash
-ng serve
+npm start
 ```
 
 Navigate to `http://localhost:4200/`. The app reloads automatically on file changes.
+The project uses its local Angular CLI, so a global `ng` installation is not needed.
 
 ---
 
@@ -106,10 +105,10 @@ src/
 
 | Command | Description |
 |---------|-------------|
-| `ng serve` | Start dev server at `http://localhost:4200` |
-| `ng build` | Production build to `dist/` |
-| `ng test` | Run unit tests via Karma |
-| `ng generate component <name>` | Scaffold a new component |
+| `npm start` | Start dev server at `http://localhost:4200` |
+| `npm run build` | Production build to `dist/` |
+| `npm test` | Run unit tests via Karma |
+| `npx ng generate component <name>` | Scaffold a new component |
 
 ---
 

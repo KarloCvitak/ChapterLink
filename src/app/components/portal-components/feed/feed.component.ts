@@ -12,6 +12,7 @@ import { Review, Like, LikeUser, ReviewLikeState } from '../../../models/models'
 
 @Component({
   selector: 'app-feed',
+  standalone: false,
   templateUrl: './feed.component.html',
   styleUrl: './feed.component.css',
 })

@@ -3,6 +3,7 @@ import { Toast, ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-toast',
+  standalone: false,
   templateUrl: './toast.component.html',
   styleUrls: ['./toast.component.css']
 })

@@ -49,17 +49,17 @@ $cl-sage-palette: (
   )
 );
 
-$ChapterLink-primary: mat.define-palette($cl-amber-palette, 500, 200, 700);
-$ChapterLink-accent:  mat.define-palette($cl-sage-palette, 400, 100, 600);
-$ChapterLink-warn:    mat.define-palette(mat.$red-palette);
+$ChapterLink-primary: mat.m2-define-palette($cl-amber-palette, 500, 200, 700);
+$ChapterLink-accent:  mat.m2-define-palette($cl-sage-palette, 400, 100, 600);
+$ChapterLink-warn:    mat.m2-define-palette(mat.$m2-red-palette);
 
-$ChapterLink-theme: mat.define-light-theme((
+$ChapterLink-theme: mat.m2-define-light-theme((
   color: (
     primary: $ChapterLink-primary,
     accent:  $ChapterLink-accent,
     warn:    $ChapterLink-warn,
   ),
-  typography: mat.define-typography-config(
+  typography: mat.m2-define-typography-config(
     $font-family: 'Inter, system-ui, sans-serif',
   ),
   density: 0

@@ -12,6 +12,7 @@ import { Review, Comment, Like, LikeUser, GoogleBooksVolume, ReviewLikeState } f
 
 @Component({
   selector: 'app-critic-details',
+  standalone: false,
   templateUrl: './critic-details.component.html',
   styleUrls: ['./critic-details.component.css'],
 })

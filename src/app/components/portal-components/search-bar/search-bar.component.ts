@@ -8,6 +8,7 @@ import { GoogleBooksVolume } from '../../../models/models';
 
 @Component({
   selector: 'app-search-bar',
+  standalone: false,
   templateUrl: './search-bar.component.html',
   styleUrls: ['./search-bar.component.css'],
   animations: [

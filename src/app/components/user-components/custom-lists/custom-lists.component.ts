@@ -10,6 +10,7 @@ import {UserService} from "../../../services/user-services/user.service";
 
 @Component({
   selector: 'app-custom-lists',
+  standalone: false,
   templateUrl: './custom-lists.component.html',
   styleUrl: './custom-lists.component.css'
 })

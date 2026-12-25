@@ -8,6 +8,7 @@ import { burstConfetti } from '../../../utils/confetti';
 
 @Component({
   selector: 'app-book-detail',
+  standalone: false,
   templateUrl: './book-detail.component.html',
   styleUrls: ['./book-detail.component.css']
 })

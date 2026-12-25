@@ -6,6 +6,7 @@ import { getAvatarColor } from '../../../utils/avatar-color';
 
 @Component({
   selector: 'app-user-profile-info',
+  standalone: false,
   templateUrl: './user-profile-info.component.html',
   styleUrls: ['./user-profile-info.component.css']
 })

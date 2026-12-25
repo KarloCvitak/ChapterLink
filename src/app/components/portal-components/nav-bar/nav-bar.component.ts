@@ -4,6 +4,7 @@ import { RoleService } from '../../../services/user-services/role.service';
 
 @Component({
   selector: 'app-nav-bar',
+  standalone: false,
   templateUrl: './nav-bar.component.html',
   styleUrls: ['./nav-bar.component.css'],
 })

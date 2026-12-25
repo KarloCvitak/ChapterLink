@@ -3,6 +3,7 @@ import { ConfirmDialogService, ConfirmDialogData } from '../../../services/confi
 
 @Component({
   selector: 'app-confirm-dialog',
+  standalone: false,
   templateUrl: './confirm-dialog.component.html',
   styleUrls: ['./confirm-dialog.component.css']
 })

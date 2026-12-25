@@ -1,7 +1,7 @@
 import { Directive, ElementRef, OnInit } from '@angular/core';
 
 /** Adds the `in-view` class once the element enters the viewport. */
-@Directive({ selector: '[inView]' })
+@Directive({ selector: '[inView]', standalone: false })
 export class InViewDirective implements OnInit {
   constructor(private el: ElementRef) {}
 

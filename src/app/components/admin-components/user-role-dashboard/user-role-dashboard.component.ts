@@ -13,6 +13,7 @@ import { BOOK_ENDPOINTS, REVIEW_ENDPOINTS } from '../../../url_constants/urlCons
 
 @Component({
   selector: 'app-user-role-dashboard',
+  standalone: false,
   templateUrl: './user-role-dashboard.component.html',
   styleUrls: ['./user-role-dashboard.component.css']
 })

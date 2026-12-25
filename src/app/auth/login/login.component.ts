@@ -6,6 +6,7 @@ import { TokenService } from '../../services/auth-services/token.service';
 
 @Component({
   selector: 'app-login',
+  standalone: false,
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css'],
 })

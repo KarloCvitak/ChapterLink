@@ -12,6 +12,7 @@ import { burstConfetti } from '../../../utils/confetti';
 
 @Component({
   selector: 'app-critic',
+  standalone: false,
   templateUrl: './critic.component.html',
   styleUrls: ['./critic.component.css'],
 })

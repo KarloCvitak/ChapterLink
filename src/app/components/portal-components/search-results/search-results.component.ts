@@ -5,6 +5,7 @@ import { getAvatarColor } from '../../../utils/avatar-color';
 
 @Component({
   selector: 'app-search-results',
+  standalone: false,
   templateUrl: './search-results.component.html',
   styleUrls: ['./search-results.component.css']
 })

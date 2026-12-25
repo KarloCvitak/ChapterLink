@@ -18,6 +18,7 @@ interface BookEntry {
 
 @Component({
   selector: 'app-creating-list',
+  standalone: false,
   templateUrl: './creating-list.component.html',
   styleUrls: ['./creating-list.component.css']
 })
